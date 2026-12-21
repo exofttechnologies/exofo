@@ -1,5 +1,13 @@
 import { Employee, Project, Task } from '../types';
-import { getApiUrl } from '../config/api';
+import { getApiUrl, getAuthHeaders } from '../config/api';
+import {
+  getInitials,
+  isEmployeeAssignedToProject,
+  isTaskAssignedToEmployee,
+  matchesEmployee,
+  mockStore,
+  norm,
+} from './mockStore';
 
 export interface EmployeeFilterParams {
   search?: string;
@@ -51,82 +59,129 @@ export interface EmployeeChangePasswordPayload {
   confirmNewPassword: string;
 }
 
+function generateNextEmployeeCode(employees: Employee[]): string {
+  const maxNum = employees.reduce((max, emp) => {
+    const match = (emp.employeeId || '').match(/(\d+)$/);
+    const num = match ? parseInt(match[1], 10) : 0;
+    return Math.max(max, num);
+  }, 0);
+  return `EMP${String(maxNum + 1).padStart(3, '0')}`;
+}
+
 export const employeeService = {
   /**
-   * Fetch all employees from MongoDB
+   * Fetch all employees from local mock store
    */
   async getEmployees(filters?: EmployeeFilterParams): Promise<Employee[]> {
-    try {
-      const query = new URLSearchParams();
-      if (filters?.search) query.append('search', filters.search);
-      if (filters?.designation && filters.designation !== 'All') query.append('designation', filters.designation);
-      if (filters?.status && filters.status !== 'All') query.append('status', filters.status);
-      if (filters?.department && filters.department !== 'All') query.append('department', filters.department);
+    let list = mockStore.getEmployees();
 
-      const res = await fetch(getApiUrl(`/api/employees?${query.toString()}`));
-      if (res.ok) {
-        const json = await res.json();
-        return json.data || [];
-      }
-    } catch {
-      // Graceful fallback when API is down or unreachable
+    if (filters?.search && filters.search.trim()) {
+      const q = norm(filters.search);
+      list = list.filter(
+        (emp) =>
+          norm(emp.name).includes(q) ||
+          norm(emp.employeeId).includes(q) ||
+          norm(emp.email).includes(q) ||
+          norm(emp.designation).includes(q) ||
+          norm(emp.department).includes(q)
+      );
     }
-    return [];
+
+    if (filters?.designation && filters.designation !== 'All') {
+      list = list.filter((emp) => norm(emp.designation) === norm(filters.designation));
+    }
+
+    if (filters?.status && filters.status !== 'All') {
+      list = list.filter((emp) => norm(emp.accountStatus) === norm(filters.status));
+    }
+
+    if (filters?.department && filters.department !== 'All') {
+      list = list.filter((emp) => norm(emp.department) === norm(filters.department));
+    }
+
+    return list;
   },
 
   /**
-   * Fetch a single employee by ID or Employee ID code from MongoDB
+   * Fetch a single employee by ID, Employee ID code, or email from local mock store
    */
   async getEmployeeById(idOrEmpId: string): Promise<Employee | null> {
-    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpId)}`));
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error('Failed to fetch employee');
-    const json = await res.json();
-    return json.data || null;
+    const list = mockStore.getEmployees();
+    return list.find((emp) => matchesEmployee(emp, idOrEmpId)) || null;
   },
 
   /**
-   * Create a new employee in MongoDB
+   * Create a new employee in local mock store
    */
   async createEmployee(
     data: Omit<Employee, 'id' | 'initials'> & { temporaryPassword?: string }
   ): Promise<Employee> {
-    const payload = {
-      ...data,
-      password: data.temporaryPassword || '123456',
-    };
-    const res = await fetch(getApiUrl('/api/employees'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const employees = mockStore.getEmployees();
+    const { temporaryPassword, ...rest } = data;
+    const employeeId = rest.employeeId?.trim() || generateNextEmployeeCode(employees);
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to create employee');
+    if (employees.some((e) => norm(e.email) === norm(rest.email))) {
+      throw new Error('An employee with this email already exists.');
     }
 
-    const json = await res.json();
-    return json.data;
+    const newEmployee: Employee = {
+      ...rest,
+      id: `emp-${Date.now()}`,
+      employeeId,
+      initials: getInitials(rest.name),
+      accountStatus: rest.accountStatus || 'Active',
+      currentTaskCount: rest.currentTaskCount ?? 0,
+      assignedProjects: rest.assignedProjects || [],
+    };
+
+    mockStore.saveEmployees([newEmployee, ...employees]);
+    if (temporaryPassword) {
+      // Also store hashed credentials in MongoDB when backend is running
+      fetch(getApiUrl('/api/employees'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders(),
+        },
+        body: JSON.stringify({
+          employeeId: newEmployee.employeeId,
+          name: newEmployee.name,
+          email: newEmployee.email,
+          phone: newEmployee.phone,
+          designation: newEmployee.designation,
+          department: newEmployee.department,
+          joiningDate: newEmployee.joiningDate,
+          accountStatus: newEmployee.accountStatus,
+          password: temporaryPassword,
+        }),
+      }).catch(() => {});
+    }
+    return newEmployee;
   },
 
   /**
-   * Update existing employee in MongoDB
+   * Update existing employee in local mock store
    */
   async updateEmployee(idOrEmpId: string, updates: Partial<Employee>): Promise<Employee> {
-    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpId)}`), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updates),
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to update employee');
+    const employees = mockStore.getEmployees();
+    const idx = employees.findIndex((emp) => matchesEmployee(emp, idOrEmpId));
+    if (idx === -1) {
+      throw new Error('Employee not found');
     }
 
-    const json = await res.json();
-    return json.data;
+    const current = employees[idx];
+    const nextName = updates.name?.trim() || current.name;
+    const updated: Employee = {
+      ...current,
+      ...updates,
+      name: nextName,
+      initials: updates.initials || getInitials(nextName),
+    };
+
+    const nextList = [...employees];
+    nextList[idx] = updated;
+    mockStore.saveEmployees(nextList);
+    return updated;
   },
 
   /**
@@ -141,21 +196,18 @@ export const employeeService = {
   },
 
   /**
-   * Get all assignments (projects & tasks) for an employee from MongoDB
+   * Get all assignments (projects & tasks) for an employee from local mock store
    */
   async getEmployeeAssignments(idOrEmpId: string): Promise<EmployeeAssignmentsData> {
     const employee = await this.getEmployeeById(idOrEmpId);
     if (!employee) throw new Error('Employee not found');
 
-    // Projects assigned to this employee
-    const projRes = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpId)}/projects`));
-    const projJson = await projRes.json().catch(() => ({ data: { projects: [] } }));
-    const assignedProjects = projJson?.data?.projects || [];
-
-    // Tasks assigned to this employee
-    const taskRes = await fetch(getApiUrl(`/api/tasks?assignedEmployeeId=${encodeURIComponent(employee.employeeId || employee.id)}`));
-    const taskJson = await taskRes.json().catch(() => ({ data: [] }));
-    const assignedTasks = taskJson.data || [];
+    const assignedProjects = mockStore
+      .getProjects()
+      .filter((p) => isEmployeeAssignedToProject(employee, p));
+    const assignedTasks = mockStore
+      .getTasks()
+      .filter((t) => isTaskAssignedToEmployee(employee, t));
 
     return {
       employee,
@@ -165,24 +217,42 @@ export const employeeService = {
   },
 
   /**
-   * Fetch complete personalized dashboard data for an employee from MongoDB
+   * Fetch complete personalized dashboard data for an employee from local mock store
    */
   async getEmployeeDashboard(idOrEmpIdOrEmail?: string): Promise<EmployeeDashboardData> {
-    let target = idOrEmpIdOrEmail;
-    if (!target) {
-      target = localStorage.getItem('exofo_employee_code') || localStorage.getItem('exofo_employee_id') || localStorage.getItem('exofo_user_email') || 'EMP001';
-    }
+    const target =
+      idOrEmpIdOrEmail ||
+      localStorage.getItem('exofo_employee_code') ||
+      localStorage.getItem('exofo_employee_id') ||
+      localStorage.getItem('exofo_user_email') ||
+      '';
 
-    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(target)}/dashboard`));
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to load employee dashboard');
-    }
+    const employee = await this.resolveEmployeeProfile(target);
+    const assignedProjects = mockStore
+      .getProjects()
+      .filter((p) => isEmployeeAssignedToProject(employee, p));
+    const assignedTasks = mockStore
+      .getTasks()
+      .filter((t) => isTaskAssignedToEmployee(employee, t));
 
-    const json = await res.json();
+    const inProgress = assignedTasks.filter((t) => t.status === 'In Progress').length;
+    const completed = assignedTasks.filter((t) => t.status === 'Completed').length;
+    const pending = assignedTasks.filter((t) => t.status === 'Pending').length;
+    const todayTasks = assignedTasks.filter((t) => t.status !== 'Completed').slice(0, 5);
+
     return {
-      ...json.data,
-      unreadNotifications: json.data.employee?.unreadNotifications ?? 2,
+      employee,
+      counts: {
+        myTasks: assignedTasks.length,
+        myProjects: assignedProjects.length,
+        inProgress,
+        completed,
+        pending,
+      },
+      assignedProjects,
+      todayTasks: todayTasks.length > 0 ? todayTasks : assignedTasks.slice(0, 5),
+      assignedTasks,
+      unreadNotifications: 0,
     };
   },
 
@@ -190,7 +260,17 @@ export const employeeService = {
    * Resolve authenticated employee profile
    */
   async resolveEmployeeProfile(idOrEmpIdOrEmail: string): Promise<Employee> {
-    const emp = await this.getEmployeeById(idOrEmpIdOrEmail);
+    let emp = await this.getEmployeeById(idOrEmpIdOrEmail);
+    if (!emp) {
+      // Handle stale localStorage sessions where exofo_employee_id no longer matches
+      const fallbackCode = localStorage.getItem('exofo_employee_code');
+      if (fallbackCode) {
+        emp = await this.getEmployeeById(fallbackCode);
+        if (emp) {
+          localStorage.setItem('exofo_employee_id', emp.id);
+        }
+      }
+    }
     if (!emp) {
       throw new Error('Employee profile not found');
     }
@@ -198,42 +278,46 @@ export const employeeService = {
   },
 
   /**
-   * Fetch authenticated employee's full profile and live work summary counts from MongoDB
+   * Fetch authenticated employee's full profile and live work summary counts
    */
   async getEmployeeProfile(idOrEmpIdOrEmail: string): Promise<EmployeeProfileData> {
-    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpIdOrEmail)}/profile`));
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to fetch employee profile');
-    }
-    const json = await res.json();
-    return json.data;
+    const employee = await this.resolveEmployeeProfile(idOrEmpIdOrEmail);
+    const assignedProjects = mockStore
+      .getProjects()
+      .filter((p) => isEmployeeAssignedToProject(employee, p));
+    const assignedTasks = mockStore
+      .getTasks()
+      .filter((t) => isTaskAssignedToEmployee(employee, t));
+
+    return {
+      employee,
+      workSummary: {
+        assignedProjects: assignedProjects.length,
+        activeTasks: assignedTasks.filter((t) => t.status !== 'Completed').length,
+        completedTasks: assignedTasks.filter((t) => t.status === 'Completed').length,
+      },
+    };
   },
 
   /**
-   * Update permitted self-service profile fields in MongoDB
+   * Update permitted self-service profile fields in local mock store
    */
   async updateEmployeeSelfProfile(
     idOrEmpIdOrEmail: string,
     payload: EmployeeSelfProfileUpdatePayload
   ): Promise<Employee> {
-    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpIdOrEmail)}/profile`), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+    const updated = await this.updateEmployee(idOrEmpIdOrEmail, {
+      name: payload.name,
+      phone: payload.phone,
+      address: payload.address,
+      avatar: payload.avatar,
     });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Unable to update profile');
-    }
-
-    const json = await res.json();
-    return json.data;
+    localStorage.setItem('exofo_user_name', updated.name);
+    return updated;
   },
 
   /**
-   * Change employee password in MongoDB
+   * Change employee password securely in MongoDB
    */
   async changeEmployeePassword(
     idOrEmpIdOrEmail: string,
@@ -246,11 +330,14 @@ export const employeeService = {
 
     const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpIdOrEmail)}/change-password`), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
       body: JSON.stringify({ currentPassword, newPassword }),
     });
 
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.success) {
       throw new Error(json.message || 'Password update failed.');
     }
@@ -259,14 +346,14 @@ export const employeeService = {
   },
 
   /**
-   * Verify password directly
+   * Verify employee login password against MongoDB backend
    */
   async verifyEmployeeLoginPassword(idOrEmpId: string, plainPassword: string): Promise<boolean> {
     try {
       const res = await fetch(getApiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ loginId: idOrEmpId, password: plainPassword, role: 'employee' }),
+        body: JSON.stringify({ loginId: idOrEmpId, password: plainPassword }),
       });
       return res.ok;
     } catch {

@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { projectService } from '../services/projectService';
-import { Project } from '../types';
+import { taskService } from '../services/taskService';
+import { Project, Task } from '../types';
+import { DualCardTaskIcon } from '../components/tasks/DualCardTaskIcon';
 import { NotificationsModal } from '../components/NotificationsModal';
 import { ProfileDrawer } from '../components/ProfileDrawer';
 
@@ -25,6 +27,7 @@ export const ProjectSectionsPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [project, setProject] = useState<Project | null>(null);
+  const [projectTasks, setProjectTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +47,10 @@ export const ProjectSectionsPage: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
-        const data = await projectService.getProjectById(projectId);
+        const [data, tasks] = await Promise.all([
+          projectService.getProjectById(projectId),
+          taskService.getTasks({ projectId }),
+        ]);
         
         if (!isMounted) return;
 
@@ -52,6 +58,7 @@ export const ProjectSectionsPage: React.FC = () => {
           setError(`Project with ID "${projectId}" could not be found.`);
         } else {
           setProject(data);
+          setProjectTasks(tasks);
         }
       } catch (err) {
         if (isMounted) {
@@ -110,8 +117,29 @@ export const ProjectSectionsPage: React.FC = () => {
     );
   }
 
-  // 9 Section Cards Definition
+  const avgTaskProgress =
+    projectTasks.length > 0
+      ? Math.round(
+          projectTasks.reduce((sum, t) => sum + Math.min(100, Math.max(0, t.progress ?? 0)), 0) /
+            projectTasks.length
+        )
+      : 0;
+
+  // Section Cards Definition
   const sectionCards = [
+    {
+      id: 'tasks',
+      title: 'Project Tasks',
+      description:
+        projectTasks.length > 0
+          ? `${projectTasks.length} ${projectTasks.length === 1 ? 'task' : 'tasks'} • ${avgTaskProgress}% progress`
+          : 'View current task progress.',
+      icon: ListChecks,
+      useDualIcon: true,
+      gradient: 'from-[#2563EB] to-[#1D4ED8]',
+      path: `/tasks?projectId=${encodeURIComponent(project.id)}`,
+      badge: `${avgTaskProgress}% Progress`,
+    },
     {
       id: 'details',
       title: 'Project Details',
@@ -210,7 +238,6 @@ export const ProjectSectionsPage: React.FC = () => {
               className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all"
             >
               <Bell className="w-4 h-4 stroke-[2]" />
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white" />
             </button>
 
             <button
@@ -300,12 +327,19 @@ export const ProjectSectionsPage: React.FC = () => {
             >
               {/* Left: Icon Container + Titles */}
               <div className="flex items-center gap-3.5 min-w-0">
-                {/* 1. Blue gradient icon container */}
-                <div 
-                  className={`w-12 h-12 rounded-[16px] bg-gradient-to-br ${card.gradient} flex items-center justify-center flex-shrink-0 text-white shadow-sm transition-transform duration-200 group-hover:scale-105`}
-                >
-                  <Icon className="w-6 h-6 stroke-[2]" />
-                </div>
+                {/* 1. Icon container (overlapping twin-card icon for Tasks) */}
+                {(card as any).useDualIcon ? (
+                  <DualCardTaskIcon
+                    variant="brand"
+                    className="w-12 h-12 rounded-[16px] shadow-sm transition-transform duration-200 group-hover:scale-105"
+                  />
+                ) : (
+                  <div
+                    className={`w-12 h-12 rounded-[16px] bg-gradient-to-br ${card.gradient} flex items-center justify-center flex-shrink-0 text-white shadow-sm transition-transform duration-200 group-hover:scale-105`}
+                  >
+                    <Icon className="w-6 h-6 stroke-[2]" />
+                  </div>
+                )}
 
                 {/* 2 & 3. Title & Short Description */}
                 <div className="min-w-0">

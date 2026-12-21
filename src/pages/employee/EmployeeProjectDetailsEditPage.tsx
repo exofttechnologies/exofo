@@ -52,7 +52,7 @@ export const EmployeeProjectDetailsEditPage: React.FC = () => {
         const activeIdentifier =
           localStorage.getItem('exofo_employee_id') ||
           localStorage.getItem('exofo_user_email') ||
-          'emp-ahmed';
+          '';
 
         const scope = await projectService.getEmployeeProjects(activeIdentifier);
         if (!active) return;
@@ -110,7 +110,7 @@ export const EmployeeProjectDetailsEditPage: React.FC = () => {
       const activeIdentifier =
         localStorage.getItem('exofo_employee_id') ||
         localStorage.getItem('exofo_user_email') ||
-        'emp-ahmed';
+        '';
 
       const updated = await projectService.updateEmployeeProjectDetails(activeIdentifier, project.id, {
         name: formData.name.trim(),
@@ -157,7 +157,7 @@ export const EmployeeProjectDetailsEditPage: React.FC = () => {
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-32">
         <EmployeeHeader
           employee={employee}
-          unreadCount={2}
+          unreadCount={0}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           onOpenProfile={() => navigate('/employee/profile')}
         />

@@ -56,7 +56,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
   };
 
   const userName = profile?.name || localStorage.getItem('exofo_user_name') || 'Admin';
-  const userEmail = profile?.email || localStorage.getItem('exofo_user_email') || 'admin@exofo.internal';
+  const userEmail = profile?.email || localStorage.getItem('exofo_user_email') || '';
   const userInitials = profile?.initials || userName.substring(0, 2).toUpperCase();
 
   const menuSections = [

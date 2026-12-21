@@ -45,17 +45,17 @@
 }
 
 .glass-blue-project {
-  background: linear-gradient(135deg, #0b58e7 0%, #0641b0 60%, #052e85 100%);
+  background:
+    radial-gradient(110% 95% at 10% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(90% 80% at 95% 100%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(160deg, #343638 0%, #222325 46%, #1A1B1D 80%, #242628 100%);
   position: relative;
   overflow: hidden;
-  box-shadow: 
-    0 16px 36px -6px rgba(18, 97, 232, 0.48), 
-    0 4px 14px -2px rgba(6, 69, 181, 0.35),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Internal wave curves for main project card */
+/* Subtle internal highlights for main matte black project card */
 .glass-blue-project::before {
   content: '';
   position: absolute;
@@ -63,7 +63,7 @@
   right: -10%;
   width: 280px;
   height: 280px;
-  background: radial-gradient(circle, rgba(62, 148, 255, 0.35) 0%, rgba(18, 97, 232, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -75,21 +75,63 @@
   left: 10%;
   width: 320px;
   height: 220px;
-  background: radial-gradient(ellipse, rgba(29, 78, 216, 0.5) 0%, rgba(6, 69, 181, 0) 70%);
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
 }
 
-/* Translucent pill badge on blue card */
+/* Translucent pill badge on dark project card */
 .glass-blue-pill {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .glass-blue-pill:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Chamfered top-right corner for dark bento task cards */
+.bento-cut-corner {
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
+}
+
+/* iOS Liquid Glass split pill bottom navigation */
+.liquid-glass-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(241, 246, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.1),
+    0 2px 8px rgba(37, 99, 235, 0.06),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(191, 219, 254, 0.35);
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.liquid-glass-pill:active {
+  transform: scale(0.95);
+}
+
+.liquid-glass-lens {
+  background: radial-gradient(
+    120% 100% at 50% 0%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(226, 232, 240, 0.72) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+  transition:
+    transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.28s ease;
 }
 
 /* Stat card subtle hover effect */

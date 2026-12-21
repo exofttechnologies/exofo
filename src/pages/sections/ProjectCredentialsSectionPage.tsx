@@ -278,7 +278,7 @@ export const ProjectCredentialsSectionPage: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Username / Key</label>
                   <input
                     type="text"
-                    placeholder="admin@exofo.internal"
+                    placeholder="Enter username or email"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     required

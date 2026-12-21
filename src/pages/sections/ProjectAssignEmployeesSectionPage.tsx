@@ -96,10 +96,10 @@ export const ProjectAssignEmployeesSectionPage: React.FC = () => {
   return (
     <div className="w-full pb-28">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}/employees`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Assigned Employees</span>
@@ -108,7 +108,7 @@ export const ProjectAssignEmployeesSectionPage: React.FC = () => {
         <button
           onClick={handleSaveAssignments}
           disabled={assigning}
-          className="inline-flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all disabled:opacity-50"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all disabled:opacity-50"
         >
           <Check className="w-4 h-4 stroke-[2.5]" />
           <span>{assigning ? 'Updating...' : `Save Assignments (${selectedIds.length})`}</span>
@@ -138,43 +138,67 @@ export const ProjectAssignEmployeesSectionPage: React.FC = () => {
       </div>
 
       {/* Directory Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredEmployees.map((emp) => {
-          const isSelected = selectedIds.includes(emp.id) || selectedIds.includes(emp.employeeId);
-          return (
-            <div
-              key={emp.id}
-              onClick={() => toggleSelect(emp.employeeId || emp.id)}
-              className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
-                isSelected
-                  ? 'bg-blue-50/80 border-blue-400 ring-2 ring-blue-500/20'
-                  : 'bg-white border-slate-200 hover:bg-slate-50'
-              }`}
+      {filteredEmployees.length === 0 ? (
+        <div className="glass-surface rounded-[24px] p-8 sm:p-10 text-center border border-white/80">
+          <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+          <p className="text-sm font-bold text-slate-700">No employees available</p>
+          <p className="text-xs text-slate-500 mt-1 mb-4">
+            {employees.length === 0
+              ? 'Add active employees in the directory to assign them to this project.'
+              : 'No employees match your search query.'}
+          </p>
+          {employees.length === 0 && (
+            <button
+              type="button"
+              onClick={() => navigate('/employees/create')}
+              className="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-all"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-extrabold flex items-center justify-center text-xs">
-                  {emp.initials || emp.name.substring(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">{emp.name}</h3>
-                  <p className="text-[11px] text-blue-600 font-semibold">{emp.designation}</p>
-                  <p className="text-[10px] text-slate-400">{emp.department || emp.email}</p>
-                </div>
-              </div>
-
+              Add Employee
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {filteredEmployees.map((emp) => {
+            const isSelected =
+              selectedIds.includes(emp.id) ||
+              selectedIds.includes(emp.employeeId) ||
+              selectedIds.includes(emp.email);
+            return (
               <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center border transition-all ${
+                key={emp.id}
+                onClick={() => toggleSelect(emp.employeeId || emp.id)}
+                className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 ${
                   isSelected
-                    ? 'bg-blue-600 border-blue-600 text-white'
-                    : 'border-slate-300 bg-white'
+                    ? 'bg-blue-50/80 border-blue-400 ring-2 ring-blue-500/20'
+                    : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0">
+                    {emp.initials || emp.name.substring(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">{emp.name}</h3>
+                    <p className="text-[11px] text-blue-600 font-semibold truncate">{emp.designation}</p>
+                    <p className="text-[10px] text-slate-400 truncate">{emp.department || emp.email}</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center border transition-all flex-shrink-0 ${
+                    isSelected
+                      ? 'bg-blue-600 border-blue-600 text-white'
+                      : 'border-slate-300 bg-white'
+                  }`}
+                >
+                  {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

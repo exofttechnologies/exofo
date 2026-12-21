@@ -7,11 +7,9 @@ export default defineConfig({
   base: './',
   server: {
     proxy: {
-      // Forward /api/* to the production HTTPS backend (or local override)
       '/api': {
-        target: 'https://api.exofo.exofttechnologies.com',
+        target: 'http://127.0.0.1:5000',
         changeOrigin: true,
-        secure: true,
       },
     },
   },

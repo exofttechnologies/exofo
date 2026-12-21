@@ -123,56 +123,56 @@ export const EmployeeDetailPage: React.FC = () => {
       )}
 
       {/* Header Bar */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <button
           onClick={() => navigate('/employees')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Employees</span>
         </button>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => navigate(`/employees/${employee.employeeId}/assignments`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:text-blue-600 font-bold text-xs shadow-2xs transition-all active:scale-95"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:text-blue-600 font-bold text-xs shadow-2xs transition-all active:scale-95 whitespace-nowrap"
           >
-            <Briefcase className="w-3.5 h-3.5" />
+            <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
             <span>View Assignments</span>
           </button>
 
           <button
             onClick={() => navigate(`/employees/${employee.employeeId}/edit`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs shadow-2xs hover:bg-blue-100 transition-all active:scale-95"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs shadow-2xs hover:bg-blue-100 transition-all active:scale-95 whitespace-nowrap"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Edit Employee</span>
           </button>
 
           <button
             onClick={() => setIsConfirmModalOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-xs transition-all active:scale-95 border ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full font-bold text-xs transition-all active:scale-95 border whitespace-nowrap ${
               employee.accountStatus === 'Active'
                 ? 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100'
                 : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
             }`}
           >
-            <Power className="w-3.5 h-3.5" />
+            <Power className="w-3.5 h-3.5 flex-shrink-0" />
             <span>{employee.accountStatus === 'Active' ? 'Deactivate' : 'Activate'}</span>
           </button>
         </div>
       </div>
 
       {/* Hero Employee Profile Banner */}
-      <div className="glass-surface rounded-[32px] p-6 sm:p-8 border border-white/80 shadow-glass">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+      <div className="glass-surface rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 border border-white/80 shadow-glass overflow-hidden">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 text-center sm:text-left">
           {/* Avatar */}
-          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#1261E8] to-[#0645B5] text-white flex items-center justify-center font-black text-2xl shadow-md ring-4 ring-white flex-shrink-0">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#1261E8] to-[#0645B5] text-white flex items-center justify-center font-black text-2xl shadow-md ring-4 ring-white flex-shrink-0">
             {employee.initials}
           </div>
 
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 w-full">
             <div className="flex items-center justify-center sm:justify-start gap-2 mb-2 flex-wrap">
               <span className="px-3 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-xs border border-blue-100">
                 {employee.employeeId}
@@ -334,12 +334,12 @@ export const EmployeeDetailPage: React.FC = () => {
                 : `Activating ${employee.name}'s account will grant them full access according to their role.`}
             </p>
 
-            <div className="flex items-center justify-end gap-3">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setIsConfirmModalOpen(false)}
                 disabled={isTogglingStatus}
-                className="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 border border-slate-200 sm:border-transparent"
               >
                 Cancel
               </button>
@@ -347,7 +347,7 @@ export const EmployeeDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleToggleStatus}
                 disabled={isTogglingStatus}
-                className={`px-5 py-2.5 rounded-full text-white text-xs font-bold shadow-sm transition-all ${
+                className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-white text-xs font-bold shadow-sm transition-all ${
                   employee.accountStatus === 'Active'
                     ? 'bg-rose-600 hover:bg-rose-700'
                     : 'bg-emerald-600 hover:bg-emerald-700'

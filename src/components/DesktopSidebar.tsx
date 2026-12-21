@@ -81,7 +81,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 onClick={() => navigate(item.path)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-150 ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-slate-900 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -106,11 +106,11 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 onClick={() => navigate(item.path)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-blue-50 text-blue-600 font-bold'
+                    ? 'bg-slate-100 text-slate-900 font-bold'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-blue-600 stroke-[2.2]' : 'text-slate-400 stroke-[2]'}`} />
+                <Icon className={`w-4 h-4 ${active ? 'text-slate-900 stroke-[2.2]' : 'text-slate-500 stroke-[2]'}`} />
                 <span>{item.label}</span>
               </button>
             );
@@ -139,10 +139,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           <button
             onClick={onOpenNotifications}
             aria-label="Notifications"
-            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-blue-600 transition-colors relative"
+            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-slate-950 transition-colors relative"
           >
             <Bell className="w-3.5 h-3.5" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-600 ring-1 ring-white" />
           </button>
         </div>
       </div>

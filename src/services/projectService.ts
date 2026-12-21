@@ -1,6 +1,6 @@
 import { Project, ProjectFeature, ProjectEmployee, ProjectCredential, ProjectInvoice, Employee } from '../types';
 import { employeeService } from './employeeService';
-import { getApiUrl } from '../config/api';
+import { isEmployeeAssignedToProject, mockStore, norm } from './mockStore';
 
 export interface EmployeeProjectsSummary {
   total: number;
@@ -21,115 +21,166 @@ export interface EmployeeProjectFilterParams {
   status?: string;
 }
 
+function matchesProject(project: Project, idOrCode: string): boolean {
+  const target = norm(idOrCode);
+  return norm(project.id) === target || norm(project.projectCode) === target;
+}
+
+function generateNextProjectCode(projects: Project[]): string {
+  const maxNum = projects.reduce((max, p) => {
+    const match = (p.projectCode || '').match(/(\d+)$/);
+    const num = match ? parseInt(match[1], 10) : 0;
+    return Math.max(max, num);
+  }, 0);
+  return `PRJ${String(maxNum + 1).padStart(3, '0')}`;
+}
+
 export const projectService = {
   /**
-   * Retrieve only projects assigned to the authenticated employee from MongoDB
+   * Retrieve only projects assigned to the authenticated employee from local mock store
    */
   async getEmployeeProjects(
     employeeIdOrEmail: string,
     filters?: EmployeeProjectFilterParams
   ): Promise<EmployeeProjectsResponse> {
     const employee = await employeeService.resolveEmployeeProfile(employeeIdOrEmail);
+    const assigned = mockStore
+      .getProjects()
+      .filter((p) => isEmployeeAssignedToProject(employee, p));
 
-    const query = new URLSearchParams();
+    const summary: EmployeeProjectsSummary = {
+      total: assigned.length,
+      inProgress: assigned.filter((p) => p.status === 'In Progress').length,
+      completed: assigned.filter((p) => p.status === 'Completed').length,
+      notStarted: assigned.filter((p) => p.status === 'Not Started').length,
+      onHold: assigned.filter((p) => p.status === 'On Hold').length,
+    };
+
+    let filtered = assigned;
     if (filters?.status && filters.status !== 'All') {
-      query.append('status', filters.status);
+      filtered = filtered.filter((p) => norm(p.status) === norm(filters.status));
     }
     if (filters?.search && filters.search.trim()) {
-      query.append('search', filters.search.trim());
+      const q = norm(filters.search);
+      filtered = filtered.filter(
+        (p) =>
+          norm(p.name).includes(q) ||
+          norm(p.projectCode).includes(q) ||
+          norm(p.description).includes(q) ||
+          norm(p.client?.name).includes(q) ||
+          norm(p.client?.company).includes(q)
+      );
     }
 
-    const qs = query.toString();
-    const url = getApiUrl(`/api/employees/${encodeURIComponent(employee.employeeId || employee.id)}/projects${qs ? `?${qs}` : ''}`);
-    const res = await fetch(url);
-
-    if (!res.ok) {
-      throw new Error('Failed to fetch employee projects');
-    }
-
-    const json = await res.json();
-    return json.data;
+    return {
+      employee,
+      summary,
+      projects: filtered,
+    };
   },
 
   /**
-   * Fetch all projects from MongoDB
+   * Fetch all projects from local mock store
    */
   async getAllProjects(filters?: { status?: string; search?: string; priority?: string }): Promise<Project[]> {
-    try {
-      const query = new URLSearchParams();
-      if (filters?.status && filters.status !== 'All') query.append('status', filters.status);
-      if (filters?.search && filters.search.trim()) query.append('search', filters.search.trim());
-      if (filters?.priority && filters.priority !== 'All') query.append('priority', filters.priority);
+    let projects = mockStore.getProjects();
 
-      const qs = query.toString();
-      const res = await fetch(getApiUrl(`/api/projects${qs ? `?${qs}` : ''}`));
-      if (res.ok) {
-        const json = await res.json();
-        return json.data || [];
-      }
-    } catch {
-      // Graceful fallback when API is down or unreachable
+    if (filters?.status && filters.status !== 'All') {
+      projects = projects.filter((p) => norm(p.status) === norm(filters.status));
     }
-    return [];
+    if (filters?.priority && filters.priority !== 'All') {
+      projects = projects.filter((p) => norm(p.priority) === norm(filters.priority));
+    }
+    if (filters?.search && filters.search.trim()) {
+      const q = norm(filters.search);
+      projects = projects.filter(
+        (p) =>
+          norm(p.name).includes(q) ||
+          norm(p.projectCode).includes(q) ||
+          norm(p.description).includes(q) ||
+          norm(p.category).includes(q) ||
+          norm(p.client?.name).includes(q) ||
+          norm(p.client?.company).includes(q)
+      );
+    }
+
+    return projects;
   },
 
   /**
-   * Fetch a single project by ID or Code from MongoDB
+   * Fetch a single project by ID or Code from local mock store
    */
   async getProjectById(projectId: string): Promise<Project | null> {
-    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}`));
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error('Failed to fetch project');
-    const json = await res.json();
-    return json.data || null;
+    const projects = mockStore.getProjects();
+    return projects.find((p) => matchesProject(p, projectId)) || null;
   },
 
   /**
-   * Create a new project in MongoDB
+   * Create a new project in local mock store
    */
   async createProject(projectData: Partial<Project>): Promise<Project> {
-    const res = await fetch(getApiUrl('/api/projects'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(projectData),
-    });
+    const projects = mockStore.getProjects();
+    const newProject: Project = {
+      id: projectData.id || `proj-${Date.now()}`,
+      projectCode: projectData.projectCode || generateNextProjectCode(projects),
+      name: projectData.name || 'Untitled Project',
+      description: projectData.description || '',
+      category: projectData.category || 'General',
+      status: projectData.status || 'Not Started',
+      priority: projectData.priority || 'Medium',
+      progress: projectData.progress ?? 0,
+      iconName: projectData.iconName || 'Monitor',
+      startDate: projectData.startDate || new Date().toISOString().split('T')[0],
+      expectedCompletionDate: projectData.expectedCompletionDate || '',
+      client: projectData.client || { name: '', phone: '', email: '', address: '' },
+      features: projectData.features || [],
+      assignedEmployees: projectData.assignedEmployees || [],
+      phases: projectData.phases || [],
+      documents: projectData.documents || [],
+      credentials: projectData.credentials || [],
+      invoices: projectData.invoices || [],
+      budget: projectData.budget,
+      spent: projectData.spent,
+      timeline: projectData.timeline,
+      teamSize: projectData.teamSize,
+      teamMembers: projectData.teamMembers,
+      milestones: projectData.milestones,
+    };
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to create project');
-    }
-
-    const json = await res.json();
-    return json.data;
+    mockStore.saveProjects([newProject, ...projects]);
+    return newProject;
   },
 
   /**
-   * Update an existing project in MongoDB
+   * Update an existing project in local mock store
    */
   async updateProject(projectId: string, updates: Partial<Project>): Promise<Project> {
-    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}`), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updates),
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to update project');
+    const projects = mockStore.getProjects();
+    const idx = projects.findIndex((p) => matchesProject(p, projectId));
+    if (idx === -1) {
+      throw new Error('Project not found');
     }
 
-    const json = await res.json();
-    return json.data;
+    const updated: Project = {
+      ...projects[idx],
+      ...updates,
+    };
+
+    const next = [...projects];
+    next[idx] = updated;
+    mockStore.saveProjects(next);
+    return updated;
   },
 
   /**
-   * Delete a project from MongoDB
+   * Delete a project from local mock store
    */
   async deleteProject(projectId: string): Promise<boolean> {
-    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}`), {
-      method: 'DELETE',
-    });
-    return res.ok;
+    const projects = mockStore.getProjects();
+    const next = projects.filter((p) => !matchesProject(p, projectId));
+    if (next.length === projects.length) return false;
+    mockStore.saveProjects(next);
+    return true;
   },
 
   /**
@@ -146,7 +197,7 @@ export const projectService = {
   },
 
   /**
-   * Add a feature to a project in MongoDB
+   * Add a feature to a project
    */
   async addFeature(projectId: string, featureData: Omit<ProjectFeature, 'id'>): Promise<Project> {
     const project = await this.getProjectById(projectId);
@@ -163,7 +214,7 @@ export const projectService = {
   },
 
   /**
-   * Update a feature in MongoDB
+   * Update a feature
    */
   async updateFeature(projectId: string, featureId: string, updates: Partial<ProjectFeature>): Promise<Project> {
     const project = await this.getProjectById(projectId);
@@ -179,7 +230,7 @@ export const projectService = {
   },
 
   /**
-   * Delete a feature from a project in MongoDB
+   * Delete a feature from a project
    */
   async deleteFeature(projectId: string, featureId: string): Promise<Project> {
     const project = await this.getProjectById(projectId);
@@ -190,7 +241,7 @@ export const projectService = {
   },
 
   /**
-   * Assign employee to project in MongoDB
+   * Assign employee to project
    */
   async assignEmployee(projectId: string, employeeData: Omit<ProjectEmployee, 'id'> & { id?: string }): Promise<Project> {
     const project = await this.getProjectById(projectId);
@@ -203,14 +254,12 @@ export const projectService = {
     };
 
     const existing = project.assignedEmployees || [];
-    const index = existing.findIndex((e) => e.id === newEmp.id || e.email === newEmp.email);
+    const index = existing.findIndex((e) => e.id === newEmp.id || (e.email && norm(e.email) === norm(newEmp.email)));
 
-    let updatedEmployees: ProjectEmployee[];
-    if (index >= 0) {
-      updatedEmployees = existing.map((e, i) => (i === index ? { ...e, ...newEmp } : e));
-    } else {
-      updatedEmployees = [...existing, newEmp];
-    }
+    const updatedEmployees =
+      index >= 0
+        ? existing.map((e, i) => (i === index ? { ...e, ...newEmp } : e))
+        : [...existing, newEmp];
 
     return this.updateProject(projectId, { assignedEmployees: updatedEmployees });
   },
@@ -224,9 +273,11 @@ export const projectService = {
 
     const allEmps = await employeeService.getEmployees();
     const assigned: ProjectEmployee[] = employeeIds.map((id) => {
-      const emp = allEmps.find((e) => e.id === id || e.employeeId === id || e.email === id);
+      const emp = allEmps.find(
+        (e) => norm(e.id) === norm(id) || norm(e.employeeId) === norm(id) || norm(e.email) === norm(id)
+      );
       return {
-        id: emp?.employeeId || id,
+        id: emp?.id || id,
         name: emp?.name || 'Project Member',
         initials: emp?.initials || 'EM',
         designation: emp?.designation || 'Specialist',
@@ -248,7 +299,9 @@ export const projectService = {
     const project = await this.getProjectById(projectId);
     if (!project) throw new Error('Project not found');
 
-    const updated = (project.assignedEmployees || []).filter((e) => e.id !== employeeId && e.email !== employeeId);
+    const updated = (project.assignedEmployees || []).filter(
+      (e) => norm(e.id) !== norm(employeeId) && norm(e.email) !== norm(employeeId)
+    );
     return this.updateProject(projectId, { assignedEmployees: updated });
   },
 

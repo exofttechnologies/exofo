@@ -77,7 +77,7 @@ export const EmployeeListingPage: React.FC = () => {
   return (
     <div className="w-full pb-32 space-y-6">
       {/* Top Navigation */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => navigate('/profile')}
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
@@ -114,30 +114,32 @@ export const EmployeeListingPage: React.FC = () => {
         </div>
 
         {/* Action Buttons & Top Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto flex-wrap">
           <button
             onClick={() => navigate('/employees/create')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 text-white font-bold text-xs shadow-md shadow-blue-500/25 active:scale-95 transition-all"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 text-white font-bold text-xs shadow-md shadow-blue-500/25 active:scale-95 transition-all whitespace-nowrap"
           >
             <UserPlus className="w-4 h-4 stroke-[2.2]" />
             <span>Add Employee</span>
           </button>
 
-          <button
-            onClick={() => setIsNotificationsOpen(true)}
-            aria-label="Notifications"
-            className="w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all hover:scale-105 active:scale-95"
-          >
-            <Bell className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              onClick={() => setIsNotificationsOpen(true)}
+              aria-label="Notifications"
+              className="w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all hover:scale-105 active:scale-95"
+            >
+              <Bell className="w-4 h-4" />
+            </button>
 
-          <button
-            onClick={() => setIsProfileOpen(true)}
-            aria-label="Profile Menu"
-            className="w-10 h-10 rounded-full bg-[#0f172a] text-white flex items-center justify-center font-bold text-xs ring-2 ring-white shadow-2xs hover:scale-105 active:scale-95 transition-all"
-          >
-            {(localStorage.getItem('exofo_user_name') || 'AD').substring(0, 2).toUpperCase()}
-          </button>
+            <button
+              onClick={() => setIsProfileOpen(true)}
+              aria-label="Profile Menu"
+              className="w-10 h-10 rounded-full bg-[#0f172a] text-white flex items-center justify-center font-bold text-xs ring-2 ring-white shadow-2xs hover:scale-105 active:scale-95 transition-all"
+            >
+              {(localStorage.getItem('exofo_user_name') || 'AD').substring(0, 2).toUpperCase()}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -227,17 +229,17 @@ export const EmployeeListingPage: React.FC = () => {
               className="group glass-surface stat-card-hover rounded-[24px] p-5 cursor-pointer border border-white/80 hover:border-blue-300 transition-all duration-200 flex flex-col justify-between shadow-2xs select-none"
             >
               {/* Top Row: Avatar, Name & Status */}
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1261E8] to-[#0645B5] text-white flex items-center justify-center font-extrabold text-sm shadow-sm flex-shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#1261E8] to-[#0645B5] text-white flex items-center justify-center font-extrabold text-sm shadow-sm flex-shrink-0 group-hover:scale-105 transition-transform">
                       {emp.initials}
                     </div>
-                    <div>
-                      <h3 className="font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors text-base leading-tight">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors text-base leading-tight truncate">
                         {emp.name}
                       </h3>
-                      <p className="text-xs text-slate-500 font-semibold mt-0.5">
+                      <p className="text-xs text-slate-500 font-semibold mt-0.5 truncate">
                         {emp.designation}
                       </p>
                     </div>
@@ -245,7 +247,7 @@ export const EmployeeListingPage: React.FC = () => {
 
                   {/* Account Status Badge */}
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0 whitespace-nowrap ${
                       emp.accountStatus === 'Active'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -289,7 +291,7 @@ export const EmployeeListingPage: React.FC = () => {
               </div>
 
               {/* Bottom Action Footer */}
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={(e) => {

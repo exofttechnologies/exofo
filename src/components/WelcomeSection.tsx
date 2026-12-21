@@ -1,20 +1,144 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Bell, Search, SlidersHorizontal } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-export const WelcomeSection: React.FC = () => {
+interface WelcomeSectionProps {
+  onOpenNotifications?: () => void;
+  onOpenProfile?: () => void;
+}
+
+export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
+  onOpenNotifications,
+  onOpenProfile,
+}) => {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+
   const userName = localStorage.getItem('exofo_user_name') || 'Administrator';
+  const userInitials =
+    userName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || 'AD';
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (trimmed) {
+      navigate(`/projects?search=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate('/projects');
+    }
+  };
 
   return (
-    <section className="pt-2 pb-6">
-      <p className="text-[15px] font-medium text-slate-500 leading-none mb-1.5">
-        Welcome back,
-      </p>
-      <h2 className="text-[32px] sm:text-[34px] font-extrabold text-slate-900 tracking-tight leading-tight">
-        {userName}
-      </h2>
-      <p className="text-[14px] font-medium text-slate-500 mt-1">
-        Here's your work overview
-      </p>
+    <section
+      className="relative -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:mx-0 lg:mt-0 mb-8 sm:mb-10 select-none"
+      aria-label="Welcome Header"
+    >
+      {/* Full-bleed Matte Black Header Container with Flowing Contour Waves */}
+      <div
+        className="relative overflow-hidden rounded-b-[32px] lg:rounded-[32px] px-5 pt-7 pb-12 sm:px-7 sm:pt-8 sm:pb-14 text-white border border-white/[0.08]"
+        style={{
+          background:
+            'linear-gradient(155deg, #2B2D30 0%, #1C1D1F 55%, #121315 100%)',
+        }}
+      >
+        {/* Flowing delicate silk/contour wave lines */}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-35"
+          viewBox="0 0 600 220"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          {[0, 10, 20, 30, 40, 50, 60].map((offset, idx) => (
+            <path
+              key={idx}
+              d={`M ${-20 + offset * 0.4} ${210 - offset * 0.7} C ${110 + offset * 1.1} ${130 - offset * 1.3}, ${210 + offset * 0.8} ${10 + offset * 0.6}, ${330 + offset * 0.7} ${105 - offset * 0.4} C ${425 + offset * 0.6} ${178 - offset * 0.6}, ${510 + offset * 0.3} ${150 - offset * 1.1}, 640 ${45 + offset * 1.1}`}
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="0.95"
+            />
+          ))}
+        </svg>
+
+        {/* Subtle ambient radial highlight */}
+        <div
+          className="absolute -top-16 right-8 w-56 h-56 rounded-full pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%)',
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Content Row */}
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs sm:text-sm font-medium text-white/65 mb-2">
+              Hey {userName} !
+            </p>
+            <h2 className="text-[24px] sm:text-[30px] font-extrabold text-white tracking-tight leading-[1.16]">
+              Let&apos;s find your
+              <br />
+              best project!
+            </h2>
+          </div>
+
+          {/* Right Avatar & Notification Bell */}
+          <div className="flex items-center gap-2.5 flex-shrink-0">
+            {onOpenNotifications && (
+              <button
+                type="button"
+                onClick={onOpenNotifications}
+                aria-label="View notifications"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white/90 transition-all active:scale-95"
+              >
+                <Bell className="w-4 h-4 stroke-[2.2]" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => (onOpenProfile ? onOpenProfile() : navigate('/profile'))}
+              aria-label="Open profile"
+              className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-slate-900 flex items-center justify-center font-extrabold text-sm sm:text-base ring-2 ring-white/25 hover:scale-105 active:scale-95 transition-all flex-shrink-0"
+            >
+              {userInitials}
+              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#1C1D1F] border-2 border-white flex items-center justify-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E2FF5E]" />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Overlapping Crisp White Search Pill */}
+      <form
+        onSubmit={handleSearchSubmit}
+        className="relative z-20 -mt-7 mx-4 sm:mx-7 rounded-[20px] bg-white border border-slate-200/80 pl-4 pr-2 py-2 flex items-center gap-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
+      >
+        <Search className="w-5 h-5 text-slate-400 stroke-[2] flex-shrink-0" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search projects..."
+          aria-label="Search projects"
+          className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={() => navigate('/projects')}
+          aria-label="Filter projects"
+          className="w-10 h-10 rounded-[14px] bg-[#1E1F22] hover:bg-[#303236] text-white flex items-center justify-center transition-all active:scale-95 flex-shrink-0"
+        >
+          <SlidersHorizontal className="w-4 h-4 stroke-[2.2]" />
+        </button>
+      </form>
     </section>
   );
 };
-

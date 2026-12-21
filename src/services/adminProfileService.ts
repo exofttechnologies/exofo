@@ -1,5 +1,6 @@
 import { AdminProfile } from '../types';
-import { getApiUrl } from '../config/api';
+import { getApiUrl, getAuthHeaders } from '../config/api';
+import { getInitials, mockStore } from './mockStore';
 
 export interface ChangePasswordPayload {
   currentPassword: string;
@@ -9,42 +10,32 @@ export interface ChangePasswordPayload {
 
 export const adminProfileService = {
   /**
-   * Get logged-in admin profile from MongoDB API with localStorage fallback
+   * Get signed-in admin profile from MongoDB API (falls back to cached profile metadata if offline)
    */
   async getProfile(): Promise<AdminProfile> {
     try {
-      const res = await fetch(getApiUrl('/api/profile'));
+      const res = await fetch(getApiUrl('/api/profile'), {
+        headers: { ...getAuthHeaders() },
+      });
       if (res.ok) {
         const json = await res.json();
-        if (json && json.success && json.data) {
+        if (json?.success && json.data) {
+          mockStore.saveAdminProfile(json.data);
           return json.data;
         }
       }
     } catch {
-      // Network or API unavailable, fall back to logged-in user details
+      // Backend unreachable; fall back to cached display profile (no passwords stored)
     }
 
-    const name = localStorage.getItem('exofo_user_name') || 'Admin';
-    const email = localStorage.getItem('exofo_user_email') || 'admin@exofo.internal';
-    const initials = name
-      .split(' ')
-      .filter(Boolean)
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase() || 'AD';
-
+    const name = localStorage.getItem('exofo_user_name') || 'Administrator';
+    const email = localStorage.getItem('exofo_user_email') || '';
+    const cached = mockStore.getAdminProfile();
     return {
-      id: 'admin-1',
-      name,
-      email,
-      phone: '+1 (555) 019-2834',
-      designation: 'Company Administrator',
-      company: 'Exofo Technologies',
-      avatar: '',
-      initials,
-      accountCreatedAt: 'January 2026',
-      unreadNotifications: 2,
+      ...cached,
+      name: cached.name || name,
+      email: cached.email || email,
+      initials: cached.initials || getInitials(name),
     };
   },
 
@@ -52,27 +43,31 @@ export const adminProfileService = {
    * Update admin profile information in MongoDB
    */
   async updateProfile(updates: Partial<AdminProfile>): Promise<AdminProfile> {
-    if (updates.email && !updates.email.includes('@')) {
-      throw new Error('Please enter a valid email address.');
-    }
-
     const res = await fetch(getApiUrl('/api/profile'), {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
       body: JSON.stringify(updates),
     });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to update profile');
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to update profile.');
     }
 
-    const json = await res.json();
+    mockStore.saveAdminProfile(json.data);
+    localStorage.setItem('exofo_user_name', json.data.name);
+    if (json.data.email) {
+      localStorage.setItem('exofo_user_email', json.data.email);
+    }
+
     return json.data;
   },
 
   /**
-   * Change admin password via MongoDB API
+   * Change admin password securely in MongoDB
    */
   async changePassword(payload: ChangePasswordPayload): Promise<{ success: boolean; message: string }> {
     const { currentPassword, newPassword, confirmNewPassword } = payload;
@@ -80,8 +75,8 @@ export const adminProfileService = {
     if (!currentPassword) {
       throw new Error('Current password is required.');
     }
-    if (!newPassword || newPassword.length < 4) {
-      throw new Error('New password must be at least 4 characters long.');
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error('New password must be at least 6 characters long.');
     }
     if (newPassword !== confirmNewPassword) {
       throw new Error('New password and confirmation do not match.');
@@ -89,11 +84,14 @@ export const adminProfileService = {
 
     const res = await fetch(getApiUrl('/api/profile/change-password'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
       body: JSON.stringify({ currentPassword, newPassword }),
     });
 
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.success) {
       throw new Error(json.message || 'Password update failed.');
     }

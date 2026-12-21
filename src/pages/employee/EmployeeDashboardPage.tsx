@@ -74,7 +74,7 @@ export const EmployeeDashboardPage: React.FC = () => {
         {/* 1. Header Section */}
         <EmployeeHeader
           employee={dashboardData?.employee || null}
-          unreadCount={dashboardData?.unreadNotifications ?? 2}
+          unreadCount={dashboardData?.unreadNotifications ?? 0}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           onOpenProfile={() => navigate('/employee/profile')}
         />

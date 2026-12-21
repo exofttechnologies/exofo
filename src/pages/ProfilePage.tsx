@@ -72,8 +72,8 @@ export const ProfilePage: React.FC = () => {
     );
   }
 
-  const firstEmployeeId = employees[0]?.employeeId || 'EMP001';
-  const firstHistoricalId = historicalProjects[0]?.id || 'proj-4';
+  const firstEmployeeId = employees[0]?.employeeId || employees[0]?.id || '';
+  const firstHistoricalId = historicalProjects[0]?.id || '';
 
   return (
     <div className="w-full pb-32 max-w-xl mx-auto space-y-6 pt-2">
@@ -163,7 +163,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* 3. Employee Details */}
           <div
-            onClick={() => navigate(`/employees/${firstEmployeeId}`)}
+            onClick={() => navigate(firstEmployeeId ? `/employees/${firstEmployeeId}` : '/employees')}
             role="button"
             tabIndex={0}
             className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
@@ -184,7 +184,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* 4. Edit Employee */}
           <div
-            onClick={() => navigate(`/employees/${firstEmployeeId}/edit`)}
+            onClick={() => navigate(firstEmployeeId ? `/employees/${firstEmployeeId}/edit` : '/employees')}
             role="button"
             tabIndex={0}
             className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
@@ -205,7 +205,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* 5. Employee Assignments */}
           <div
-            onClick={() => navigate(`/employees/${firstEmployeeId}/assignments`)}
+            onClick={() => navigate(firstEmployeeId ? `/employees/${firstEmployeeId}/assignments` : '/employees')}
             role="button"
             tabIndex={0}
             className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
@@ -263,7 +263,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* 7. Historical Project Details */}
           <div
-            onClick={() => navigate(`/project-history/${firstHistoricalId}`)}
+            onClick={() => navigate(firstHistoricalId ? `/project-history/${firstHistoricalId}` : '/project-history')}
             role="button"
             tabIndex={0}
             className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"

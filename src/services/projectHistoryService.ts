@@ -18,7 +18,7 @@ export interface ProjectHistorySummary {
 
 export const projectHistoryService = {
   /**
-   * Fetch all historical (completed or archived) projects from MongoDB
+   * Fetch all historical (completed or archived) projects from local mock store
    */
   async getHistoricalProjects(filters?: ProjectHistoryFilterParams): Promise<Project[]> {
     const all = await projectService.getAllProjects();
@@ -50,23 +50,27 @@ export const projectHistoryService = {
   },
 
   /**
-   * Get historical summary statistics from MongoDB
+   * Get historical summary statistics from local mock store
    */
   async getHistorySummary(): Promise<ProjectHistorySummary> {
     const historical = await this.getHistoricalProjects();
     const completedCount = historical.filter((p) => p.status === 'Completed').length;
     const archivedCount = historical.filter((p) => p.status === 'Archived').length;
+    const totalBudgetValue = historical.reduce((sum, p) => {
+      const numeric = parseFloat((p.budget || '').replace(/[^0-9.]/g, ''));
+      return Number.isFinite(numeric) ? sum + numeric : sum;
+    }, 0);
 
     return {
       totalHistorical: historical.length,
       completedCount,
       archivedCount,
-      totalDeliveredBudget: '$1.4M+',
+      totalDeliveredBudget: totalBudgetValue > 0 ? `$${totalBudgetValue.toLocaleString()}` : '$0',
     };
   },
 
   /**
-   * Fetch single historical project details from MongoDB
+   * Fetch single historical project details from local mock store
    */
   async getHistoricalProjectById(projectId: string): Promise<Project | null> {
     return projectService.getProjectById(projectId);

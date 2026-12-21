@@ -1,30 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import illustrationImg from '../../assets/illustration.jpg';
-import { 
-  User, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  Check, 
-  ArrowRight, 
-  Smartphone, 
-  Monitor, 
-  ShieldCheck, 
-  CheckCircle2, 
-  AlertCircle 
+import {
+  User,
+  Lock,
+  Eye,
+  EyeOff,
+  Check,
+  Smartphone,
+  Monitor,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { getApiUrl } from '../config/api';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
 
-  // Role Tab: 'employee' or 'admin'
-  const [roleTab, setRoleTab] = useState<'employee' | 'admin'>('employee');
-
-  // Form State - default to seeded database accounts for development
-  const [loginId, setLoginId] = useState('EMP001');
-  const [password, setPassword] = useState('123456');
+  // Form State (empty — verified strictly against MongoDB backend)
+  const [loginId, setLoginId] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,23 +30,11 @@ export const LoginPage: React.FC = () => {
   // Desktop view mode toggle (Responsive vs Phone Frame Preview)
   const [previewMode, setPreviewMode] = useState<'responsive' | 'phone'>('responsive');
 
-  const handleRoleTabChange = (role: 'employee' | 'admin') => {
-    setRoleTab(role);
-    setError(null);
-    if (role === 'employee') {
-      setLoginId('EMP001');
-      setPassword('123456');
-    } else {
-      setLoginId('admin@exofo.internal');
-      setPassword('admin');
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!loginId.trim()) {
-      setError(roleTab === 'employee' ? 'Please enter your Employee ID' : 'Please enter your Admin Login ID');
+      setError('Please enter your username, Employee ID, or email');
       return;
     }
     if (!password) {
@@ -62,51 +46,43 @@ export const LoginPage: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // ── Call real backend ────────────────────────────────────────────────────
       const res = await fetch(getApiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ loginId: loginId.trim(), password, role: roleTab }),
+        body: JSON.stringify({ loginId: loginId.trim(), password }),
       });
 
-      const data = await res.json();
-
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setError(data.message || 'Invalid credentials. Please try again.');
+        setError(data.message || 'Invalid username, Employee ID, or password.');
         setIsLoading(false);
         return;
       }
 
-      // ── Persist session ──────────────────────────────────────────────────────
       const { token, user } = data;
       localStorage.setItem('exofo_auth', 'true');
       localStorage.setItem('exofo_token', token);
-      localStorage.setItem('exofo_user_email', user.email);
+      localStorage.setItem('exofo_user_email', user.email || user.username || '');
       localStorage.setItem('exofo_user_role', user.role);
       localStorage.setItem('exofo_user_name', user.name);
 
       if (user.role === 'employee') {
         localStorage.setItem('exofo_employee_id', user.id);
-        if (user.employeeId) localStorage.setItem('exofo_employee_code', user.employeeId);
+        if (user.employeeId) {
+          localStorage.setItem('exofo_employee_code', user.employeeId);
+        }
+        setIsLoading(false);
+        setSuccessToast(`Signed in as ${user.name}! Redirecting to Workspace...`);
+        setTimeout(() => navigate('/employee/dashboard'), 400);
       } else {
         localStorage.removeItem('exofo_employee_id');
         localStorage.removeItem('exofo_employee_code');
+        setIsLoading(false);
+        setSuccessToast(`Signed in as ${user.name}! Redirecting to Dashboard...`);
+        setTimeout(() => navigate('/'), 400);
       }
-
-      const isEmployee = user.role === 'employee';
-      const destination = isEmployee ? '/employee/dashboard' : '/';
-
-      setIsLoading(false);
-      setSuccessToast(
-        isEmployee
-          ? `Signed in as ${user.name}! Redirecting to Workspace...`
-          : `Signed in as Administrator! Redirecting to Dashboard...`
-      );
-
-      setTimeout(() => navigate(destination), 600);
-    } catch (err) {
-      // Network / server unreachable
-      setError('Could not reach the server. Please check your connection or try again later.');
+    } catch {
+      setError('Cannot reach authentication server. Start the backend and check MongoDB connection.');
       setIsLoading(false);
     }
   };
@@ -127,7 +103,7 @@ export const LoginPage: React.FC = () => {
           onClick={() => setPreviewMode('responsive')}
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all ${
             previewMode === 'responsive'
-              ? 'bg-[#1261E8] text-white shadow-2xs'
+              ? 'bg-slate-900 text-white shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -138,7 +114,7 @@ export const LoginPage: React.FC = () => {
           onClick={() => setPreviewMode('phone')}
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all ${
             previewMode === 'phone'
-              ? 'bg-[#1261E8] text-white shadow-2xs'
+              ? 'bg-slate-900 text-white shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -147,7 +123,7 @@ export const LoginPage: React.FC = () => {
         </button>
       </aside>
 
-      {/* Main Container: Adapts based on screen size or selected preview mode */}
+      {/* Main Container */}
       <div
         className={`w-full transition-all duration-300 ${
           previewMode === 'phone'
@@ -156,16 +132,12 @@ export const LoginPage: React.FC = () => {
         }`}
       >
         <div className={`w-full ${previewMode === 'phone' ? 'flex flex-col' : 'grid grid-cols-1 lg:grid-cols-12 min-h-[620px]'}`}>
-          
-          {/* ==================================================================
-              Visual Showcase Section (Top on mobile / Left on desktop)
-              ================================================================== */}
+          {/* Visual Showcase Section */}
           <div
             className={`relative flex flex-col items-center justify-center p-6 sm:p-8 bg-gradient-to-b from-[#DCE7F7] via-[#E2EDFB] to-[#EEF5FF] overflow-hidden ${
               previewMode === 'phone' ? 'pt-8 pb-4' : 'lg:col-span-6 lg:p-12'
             }`}
           >
-            {/* Ambient Background Wave SVG */}
             <svg
               className="absolute inset-0 w-full h-full text-blue-200/40 pointer-events-none"
               preserveAspectRatio="none"
@@ -178,7 +150,6 @@ export const LoginPage: React.FC = () => {
               />
             </svg>
 
-            {/* The Exact Illustration from Design */}
             <div className="relative z-10 w-full max-w-[280px] sm:max-w-[340px] aspect-square flex items-center justify-center">
               <img
                 src={illustrationImg}
@@ -188,11 +159,10 @@ export const LoginPage: React.FC = () => {
               />
             </div>
 
-            {/* Desktop-only Marketing Copy */}
             {previewMode !== 'phone' && (
               <div className="hidden lg:block relative z-10 mt-6 text-center max-w-sm">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/80 text-[#1261E8] text-xs font-bold mb-3 border border-blue-200/60">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1261E8]" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-slate-900 text-xs font-bold mb-3 border border-slate-200/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-900" />
                   <span>Enterprise Management Platform</span>
                 </div>
                 <h2 className="text-xl font-extrabold text-[#0C102A] leading-tight">
@@ -202,18 +172,17 @@ export const LoginPage: React.FC = () => {
                   Real-time performance tracking, project analytics, and unified task management in one seamless system.
                 </p>
 
-                {/* Metrics */}
                 <div className="grid grid-cols-3 gap-2 mt-6 pt-5 border-t border-slate-200/60">
                   <div>
-                    <p className="text-base font-extrabold text-[#1261E8]">99.9%</p>
+                    <p className="text-base font-extrabold text-slate-900">99.9%</p>
                     <p className="text-[10px] font-semibold text-slate-400">Uptime SLA</p>
                   </div>
                   <div>
-                    <p className="text-base font-extrabold text-[#1261E8]">2.4x</p>
+                    <p className="text-base font-extrabold text-slate-900">2.4x</p>
                     <p className="text-[10px] font-semibold text-slate-400">Productivity</p>
                   </div>
                   <div>
-                    <p className="text-base font-extrabold text-[#1261E8]">SOC-2</p>
+                    <p className="text-base font-extrabold text-slate-900">SOC-2</p>
                     <p className="text-[10px] font-semibold text-slate-400">Certified</p>
                   </div>
                 </div>
@@ -221,9 +190,7 @@ export const LoginPage: React.FC = () => {
             )}
           </div>
 
-          {/* ==================================================================
-              Login Form Section (The 1:1 Sheet Card from design)
-              ================================================================== */}
+          {/* Login Form Section */}
           <div
             className={`bg-white relative z-20 flex flex-col justify-center ${
               previewMode === 'phone'
@@ -231,11 +198,9 @@ export const LoginPage: React.FC = () => {
                 : 'rounded-t-[36px] -mt-6 lg:mt-0 lg:rounded-none lg:col-span-6 p-7 sm:p-10 lg:p-12 shadow-xl lg:shadow-none'
             }`}
           >
-            {/* Sheet Handle Pill (Visible on mobile / phone frame) */}
             <div className={`w-14 h-1.5 rounded-full bg-[#E2E6EF] mx-auto mb-6 ${previewMode === 'phone' ? 'block' : 'lg:hidden'}`} />
 
-            {/* Header: Brand & Subtitle */}
-            <div className="text-center mb-5 flex flex-col items-center">
+            <div className="text-center mb-6 flex flex-col items-center">
               <img
                 src="/android-chrome-192x192.png"
                 alt="Exofo Logo"
@@ -249,33 +214,6 @@ export const LoginPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Role Switcher Pill Tabs: Employee vs Administrator */}
-            <div className="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 mb-5">
-              <button
-                type="button"
-                onClick={() => handleRoleTabChange('employee')}
-                className={`flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
-                  roleTab === 'employee'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <span>Employee Portal</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRoleTabChange('admin')}
-                className={`flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
-                  roleTab === 'admin'
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <span>Administrator</span>
-              </button>
-            </div>
-
-            {/* Error Message */}
             {error && (
               <div className="mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-100 flex items-center gap-2.5 text-xs text-rose-600 font-semibold animate-shake">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -283,65 +221,56 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Input 1: Login ID */}
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5 px-1">
                   <label htmlFor="loginId" className="text-xs font-bold text-slate-700">
-                    {roleTab === 'employee' ? 'Employee ID or Email' : 'Administrator Email'}
+                    Username, Employee ID or Email
                   </label>
-                  {roleTab === 'employee' ? (
-                    <span className="text-[11px] font-semibold text-blue-600">
-                      Demo: EMP001 / 123456
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      Demo: admin@exofo.internal / admin
-                    </span>
-                  )}
                 </div>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
                     <User className="w-5 h-5 stroke-[1.8]" />
                   </div>
                   <input
                     id="loginId"
+                    name="exofo-login-id"
                     type="text"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={loginId}
                     onChange={(e) => setLoginId(e.target.value)}
-                    placeholder={
-                      roleTab === 'employee'
-                        ? 'Enter your Employee ID (e.g. EMP001)'
-                        : 'Enter admin email (admin@exofo.internal)'
-                    }
+                    placeholder="Enter username, Employee ID, or email"
                     required
-                    className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-[#F4F6FC] border border-[#E6EBF5] text-xs sm:text-sm font-semibold text-[#0C102A] placeholder:text-[#78829A] focus:outline-none focus:bg-white focus:border-[#203CA3] focus:ring-4 focus:ring-blue-500/10 transition-all shadow-2xs"
+                    className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-[#F4F6FC] border border-[#E6EBF5] text-xs sm:text-sm font-semibold text-[#0C102A] placeholder:text-[#78829A] focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10 transition-all shadow-2xs"
                   />
                 </div>
               </div>
 
-              {/* Input 2: Password */}
               <div>
                 <label htmlFor="password" className="sr-only">Password</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
                     <Lock className="w-5 h-5 stroke-[1.8]" />
                   </div>
                   <input
                     id="password"
+                    name="exofo-login-password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className="w-full pl-12 pr-12 py-3.5 rounded-2xl bg-[#F4F6FC] border border-[#E6EBF5] text-xs sm:text-sm font-semibold text-[#0C102A] placeholder:text-[#78829A] focus:outline-none focus:bg-white focus:border-[#203CA3] focus:ring-4 focus:ring-blue-500/10 transition-all shadow-2xs"
+                    className="w-full pl-12 pr-12 py-3.5 rounded-2xl bg-[#F4F6FC] border border-[#E6EBF5] text-xs sm:text-sm font-semibold text-[#0C102A] placeholder:text-[#78829A] focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10 transition-all shadow-2xs"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-500 hover:text-slate-900 transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="w-5 h-5 stroke-[1.8]" />
@@ -352,9 +281,7 @@ export const LoginPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Options Row: Remember Me & Forgot Password */}
               <div className="flex items-center justify-between pt-1 text-xs">
-                {/* Remember Me Checkbox */}
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <div
                     onClick={() => setRememberMe(!rememberMe)}
@@ -363,7 +290,7 @@ export const LoginPage: React.FC = () => {
                     tabIndex={0}
                     className={`w-5 h-5 rounded-[6px] flex items-center justify-center transition-all ${
                       rememberMe
-                        ? 'bg-[#162569] text-white shadow-2xs'
+                        ? 'bg-slate-900 text-white shadow-2xs'
                         : 'bg-white border border-slate-300'
                     }`}
                   >
@@ -372,25 +299,23 @@ export const LoginPage: React.FC = () => {
                   <span className="font-semibold text-slate-700">Remember me</span>
                 </label>
 
-                {/* Forgot Password Link */}
                 <a
                   href="#forgot-password"
                   onClick={(e) => {
                     e.preventDefault();
-                    alert('Password reset link has been dispatched to your corporate administrator.');
+                    alert('Contact your administrator to reset your password.');
                   }}
-                  className="font-bold text-[#162569] hover:text-[#0C102A] hover:underline transition-colors"
+                  className="font-bold text-slate-900 hover:underline transition-colors"
                 >
                   Forgot password?
                 </a>
               </div>
 
-              {/* Action Button: Login */}
               <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#141C46] via-[#162569] to-[#203CA3] hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm sm:text-base tracking-wide shadow-lg shadow-blue-900/30 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base tracking-wide shadow-lg shadow-slate-900/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -401,20 +326,16 @@ export const LoginPage: React.FC = () => {
               </div>
             </form>
 
-            {/* Footer encryption badge */}
             <div className="mt-8 pt-4 border-t border-slate-100 text-center">
-              <p className="text-[11px] font-medium text-slate-400 flex items-center justify-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
+              <p className="text-[11px] font-medium text-slate-500 flex items-center justify-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-slate-900" />
                 <span>Protected by enterprise-grade 256-bit SSL encryption</span>
               </p>
             </div>
-
           </div>
-
         </div>
       </div>
 
-      {/* Success Notification Toast */}
       {successToast && (
         <div className="fixed top-6 right-6 z-50 animate-fade-in">
           <div className="flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-slate-900 text-white shadow-xl font-bold text-xs sm:text-sm">
@@ -426,4 +347,3 @@ export const LoginPage: React.FC = () => {
     </div>
   );
 };
-

@@ -55,9 +55,9 @@ export const ProjectDocumentsSectionPage: React.FC = () => {
       id: `doc-${Date.now()}`,
       name: docName.trim(),
       category: docCategory,
-      size: '2.4 MB',
+      size: '—',
       uploadDate: 'Just now',
-      uploadedBy: 'Miqdhadh M.',
+      uploadedBy: localStorage.getItem('exofo_user_name') || 'Admin',
       fileType: docName.split('.').pop()?.toUpperCase() || 'PDF',
     };
 

@@ -75,7 +75,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
     <div className="w-full pb-32 max-w-5xl mx-auto space-y-6">
       {/* Header */}
       <header className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={() => navigate(`/employees/${employee.employeeId}`)}
             className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
@@ -90,7 +90,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
         </div>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight break-words">
             Workload & Assignments: {employee.name}
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
@@ -126,8 +126,8 @@ export const EmployeeAssignmentsPage: React.FC = () => {
       {/* ==================================================================
           SECTION 1: ASSIGNED PROJECTS
           ================================================================== */}
-      <section className="glass-surface rounded-[28px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <section className="glass-surface rounded-[28px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
               <Folder className="w-4 h-4 stroke-[2.2]" />
@@ -208,8 +208,8 @@ export const EmployeeAssignmentsPage: React.FC = () => {
       {/* ==================================================================
           SECTION 2: ASSIGNED TASKS
           ================================================================== */}
-      <section className="glass-surface rounded-[28px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <section className="glass-surface rounded-[28px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4 stroke-[2.2]" />

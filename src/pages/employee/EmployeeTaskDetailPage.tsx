@@ -47,7 +47,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
       const activeIdentifier =
         localStorage.getItem('exofo_employee_id') ||
         localStorage.getItem('exofo_user_email') ||
-        'emp-ahmed';
+        '';
 
       const res = await taskService.getEmployeeTaskById(activeIdentifier, taskId);
       setEmployee(res.employee);
@@ -96,7 +96,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
         {/* Header */}
         <EmployeeHeader
           employee={employee}
-          unreadCount={2}
+          unreadCount={0}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           onOpenProfile={() => navigate('/employee/profile')}
         />

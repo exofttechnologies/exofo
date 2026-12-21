@@ -159,7 +159,7 @@ export const EditEmployeePage: React.FC = () => {
         </button>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight break-words">
             Edit Employee: {employee?.name}
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
@@ -178,7 +178,7 @@ export const EditEmployeePage: React.FC = () => {
 
       {/* Edit Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="glass-surface rounded-[26px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Edit3 className="w-4 h-4 text-blue-600" />
             <span>Personal & Account Information</span>
@@ -244,7 +244,7 @@ export const EditEmployeePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="glass-surface rounded-[26px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-blue-600" />
             <span>Role, Department & Account Status</span>
@@ -334,12 +334,12 @@ export const EditEmployeePage: React.FC = () => {
         </div>
 
         {/* Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
           <button
             type="button"
             onClick={() => navigate(`/employees/${employee?.employeeId}`)}
             disabled={isSubmitting}
-            className="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-2xs transition-all active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-2xs transition-all active:scale-95 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -347,7 +347,7 @@ export const EditEmployeePage: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all disabled:opacity-50"
           >
             <Check className="w-4 h-4 stroke-[2.5]" />
             <span>{isSubmitting ? 'Saving Changes...' : 'Save Changes'}</span>

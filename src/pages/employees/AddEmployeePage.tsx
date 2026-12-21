@@ -103,7 +103,7 @@ export const AddEmployeePage: React.FC = () => {
 
       {/* Header */}
       <header className="space-y-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => navigate('/profile')}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
@@ -143,7 +143,7 @@ export const AddEmployeePage: React.FC = () => {
       {/* Main Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Card 1: Personal & Identification */}
-        <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="glass-surface rounded-[26px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <UserPlus className="w-4 h-4 text-blue-600" />
             <span>Personal & Account Identification</span>
@@ -159,7 +159,7 @@ export const AddEmployeePage: React.FC = () => {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Liam Foster"
+                placeholder="Enter full name"
                 required
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-2xs"
               />
@@ -189,7 +189,7 @@ export const AddEmployeePage: React.FC = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="liam.foster@exofo.internal"
+                placeholder="Enter email address"
                 required
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-2xs"
               />
@@ -214,7 +214,7 @@ export const AddEmployeePage: React.FC = () => {
         </div>
 
         {/* Card 2: Role, Department & Joining Date */}
-        <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="glass-surface rounded-[26px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-blue-600" />
             <span>Role, Department & Joining</span>
@@ -306,7 +306,7 @@ export const AddEmployeePage: React.FC = () => {
         </div>
 
         {/* Card 3: Security & Credentials */}
-        <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
+        <div className="glass-surface rounded-[26px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Key className="w-4 h-4 text-blue-600" />
             <span>Account Security & Temporary Password</span>
@@ -331,12 +331,12 @@ export const AddEmployeePage: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
           <button
             type="button"
             onClick={() => navigate('/employees')}
             disabled={isSubmitting}
-            className="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-2xs transition-all active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-2xs transition-all active:scale-95 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -344,7 +344,7 @@ export const AddEmployeePage: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all disabled:opacity-50"
           >
             <Check className="w-4 h-4 stroke-[2.5]" />
             <span>{isSubmitting ? 'Creating Employee...' : 'Create Employee Account'}</span>

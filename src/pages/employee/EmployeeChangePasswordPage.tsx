@@ -40,7 +40,7 @@ export const EmployeeChangePasswordPage: React.FC = () => {
         const activeIdentifier =
           localStorage.getItem('exofo_employee_id') ||
           localStorage.getItem('exofo_user_email') ||
-          'emp-ahmed';
+          '';
         const resolved = await employeeService.resolveEmployeeProfile(activeIdentifier);
         setEmployee(resolved);
       } catch {
@@ -79,7 +79,7 @@ export const EmployeeChangePasswordPage: React.FC = () => {
         employee?.id ||
         localStorage.getItem('exofo_employee_id') ||
         localStorage.getItem('exofo_user_email') ||
-        'emp-ahmed';
+        '';
 
       const result = await employeeService.changeEmployeePassword(targetIdentifier, {
         currentPassword,
@@ -129,7 +129,7 @@ export const EmployeeChangePasswordPage: React.FC = () => {
         {/* Top Bar */}
         <EmployeeHeader
           employee={employee}
-          unreadCount={2}
+          unreadCount={0}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           onOpenProfile={() => navigate('/employee/profile')}
         />
