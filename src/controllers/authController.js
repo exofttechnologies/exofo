@@ -37,103 +37,126 @@ exports.login = async (req, res) => {
     }
 
     const dbAvailable = mongoose.connection.readyState === 1;
+    if (!dbAvailable) {
+      return res.status(503).json({ success: false, message: 'Database not connected. Cannot authenticate.' });
+    }
 
-    // ── ADMIN LOGIN ──────────────────────────────────────────────────────────
-    if (role === 'admin') {
-      if (!dbAvailable) {
-        return res.status(503).json({ success: false, message: 'Database not connected. Cannot authenticate.' });
-      }
+    const id = loginId.trim();
+    const lowerId = id.toLowerCase();
 
-      const id = loginId.trim().toLowerCase();
+    // Helper: authenticate against Admin collection
+    const tryAdminLogin = async () => {
       const admin = await Admin.findOne({
-        $or: [{ email: id }, { email: id + '@exofo.internal' }],
+        $or: [
+          { email: lowerId },
+          { email: `${lowerId}@exofo.internal` },
+        ],
       }).select('+password');
 
-      if (!admin) {
-        return res.status(401).json({ success: false, message: 'Invalid credentials.' });
-      }
-
+      if (!admin) return { status: 0 };
       if (!admin.isActive) {
-        return res.status(403).json({ success: false, message: 'Account is deactivated. Contact your system administrator.' });
+        return { status: 403, message: 'Account is deactivated. Contact your system administrator.' };
       }
 
       const passwordMatch = await admin.comparePassword(password);
       if (!passwordMatch) {
-        return res.status(401).json({ success: false, message: 'Invalid credentials.' });
+        return { status: 401, message: 'Invalid credentials.' };
       }
 
-      // Update last login
       admin.lastLoginAt = new Date();
       await admin.save({ validateBeforeSave: false });
 
       const token = signToken({ id: admin._id.toString(), role: admin.role });
       const profile = admin.toProfile();
 
-      return res.status(200).json({
-        success: true,
-        message: `Welcome back, ${admin.name}!`,
-        token,
-        user: {
-          id: profile.id,
-          name: profile.name,
-          email: profile.email,
-          role: admin.role,
-          designation: profile.designation,
-          initials: profile.initials,
-          avatar: profile.avatar,
+      return {
+        status: 200,
+        body: {
+          success: true,
+          message: `Welcome back, ${admin.name}!`,
+          token,
+          user: {
+            id: profile.id,
+            name: profile.name,
+            email: profile.email,
+            role: admin.role,
+            designation: profile.designation,
+            initials: profile.initials,
+            avatar: profile.avatar,
+          },
         },
-      });
+      };
+    };
+
+    // Helper: authenticate against Employee collection
+    const tryEmployeeLogin = async () => {
+      const employee = await Employee.findOne({
+        $or: [
+          { employeeId: id.toUpperCase() },
+          { email: lowerId },
+        ],
+      }).select('+password');
+
+      if (!employee) return { status: 0 };
+      if (employee.accountStatus !== 'Active') {
+        return { status: 403, message: 'Your account is inactive. Please contact your administrator.' };
+      }
+
+      const passwordMatch = await employee.comparePassword(password);
+      if (!passwordMatch) {
+        return { status: 401, message: 'Invalid credentials.' };
+      }
+
+      employee.lastLoginAt = new Date();
+      await employee.save({ validateBeforeSave: false });
+
+      const token = signToken({ id: employee._id.toString(), role: 'employee' });
+      const profile = employee.toProfile();
+
+      return {
+        status: 200,
+        body: {
+          success: true,
+          message: `Welcome back, ${employee.name}!`,
+          token,
+          user: {
+            id: profile.id,
+            name: profile.name,
+            email: profile.email,
+            employeeId: profile.employeeId,
+            role: 'employee',
+            designation: profile.designation,
+            department: profile.department,
+            initials: profile.initials,
+            avatar: profile.avatar,
+          },
+        },
+      };
+    };
+
+    // Explicit role requested
+    if (role === 'admin') {
+      const result = await tryAdminLogin();
+      if (result.status === 200) return res.status(200).json(result.body);
+      return res.status(result.status || 401).json({ success: false, message: result.message || 'Invalid credentials.' });
     }
 
-    // ── EMPLOYEE LOGIN ───────────────────────────────────────────────────────
-    if (!dbAvailable) {
-      return res.status(503).json({ success: false, message: 'Database not connected. Cannot authenticate.' });
+    if (role === 'employee') {
+      const result = await tryEmployeeLogin();
+      if (result.status === 200) return res.status(200).json(result.body);
+      return res.status(result.status || 401).json({ success: false, message: result.message || 'No employee found with that ID or email.' });
     }
 
-    const id = loginId.trim();
-    const employee = await Employee.findOne({
-      $or: [
-        { employeeId: id.toUpperCase() },
-        { email: id.toLowerCase() },
-      ],
-    }).select('+password');
+    // Unified toggle-free login: check Admin first, then Employee
+    const adminResult = await tryAdminLogin();
+    if (adminResult.status === 200) return res.status(200).json(adminResult.body);
+    if (adminResult.status === 403) return res.status(403).json({ success: false, message: adminResult.message });
 
-    if (!employee) {
-      return res.status(401).json({ success: false, message: 'No employee found with that ID or email.' });
-    }
+    const employeeResult = await tryEmployeeLogin();
+    if (employeeResult.status === 200) return res.status(200).json(employeeResult.body);
+    if (employeeResult.status === 403) return res.status(403).json({ success: false, message: employeeResult.message });
 
-    if (employee.accountStatus !== 'Active') {
-      return res.status(403).json({ success: false, message: 'Your account is inactive. Please contact your administrator.' });
-    }
-
-    const passwordMatch = await employee.comparePassword(password);
-    if (!passwordMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid password.' });
-    }
-
-    // Update last login
-    employee.lastLoginAt = new Date();
-    await employee.save({ validateBeforeSave: false });
-
-    const token = signToken({ id: employee._id.toString(), role: 'employee' });
-    const profile = employee.toProfile();
-
-    return res.status(200).json({
-      success: true,
-      message: `Welcome back, ${employee.name}!`,
-      token,
-      user: {
-        id: profile.id,
-        name: profile.name,
-        email: profile.email,
-        employeeId: profile.employeeId,
-        role: 'employee',
-        designation: profile.designation,
-        department: profile.department,
-        initials: profile.initials,
-        avatar: profile.avatar,
-      },
-    });
+    return res.status(401).json({ success: false, message: 'Invalid username, Employee ID, or password.' });
   } catch (err) {
     console.error('[Auth] Login error:', err);
     return res.status(500).json({ success: false, message: 'Server error during login.' });

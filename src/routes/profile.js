@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const Admin = require('../models/Admin');
+const { protect, adminOnly } = require('../middleware/auth');
 
-// GET /api/profile - get admin profile
-router.get('/', async (req, res) => {
+// GET /api/profile - get currently signed-in admin profile
+router.get('/', protect, adminOnly, async (req, res) => {
   try {
-    const admin = await Admin.findOne().sort({ createdAt: 1 });
+    const admin = await Admin.findById(req.user.id);
     if (!admin) {
       return res.status(404).json({ success: false, message: 'Admin profile not found' });
     }
@@ -15,10 +16,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT /api/profile - update admin profile
-router.put('/', async (req, res) => {
+// PUT /api/profile - update currently signed-in admin profile
+router.put('/', protect, adminOnly, async (req, res) => {
   try {
-    const admin = await Admin.findOne().sort({ createdAt: 1 });
+    const admin = await Admin.findById(req.user.id);
     if (!admin) {
       return res.status(404).json({ success: false, message: 'Admin profile not found' });
     }
@@ -37,11 +38,11 @@ router.put('/', async (req, res) => {
   }
 });
 
-// POST /api/profile/change-password - admin change password
-router.post('/change-password', async (req, res) => {
+// POST /api/profile/change-password - change signed-in admin password
+router.post('/change-password', protect, adminOnly, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
-    const admin = await Admin.findOne().select('+password');
+    const admin = await Admin.findById(req.user.id).select('+password');
     if (!admin) {
       return res.status(404).json({ success: false, message: 'Admin not found' });
     }

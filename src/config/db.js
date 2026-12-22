@@ -1,4 +1,9 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
+
+if (dns.getServers().every((s) => s === '127.0.0.1' || s === '::1')) {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
 
 const connectDB = async () => {
   try {
