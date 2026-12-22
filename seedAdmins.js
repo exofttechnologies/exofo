@@ -52,6 +52,7 @@ async function seedAdmins() {
 
     let admin = await Admin.findOne({ email: item.email }).select('+password');
     if (admin) {
+      admin.username = item.username;
       admin.name = item.name;
       admin.designation = item.designation;
       admin.company = 'Exofo';
@@ -61,6 +62,7 @@ async function seedAdmins() {
       await admin.save();
     } else {
       admin = await Admin.create({
+        username: item.username,
         name: item.name,
         email: item.email,
         password: item.password,
@@ -71,10 +73,10 @@ async function seedAdmins() {
       });
     }
 
-    // Remove legacy scrypt passwordHash field if present from earlier seed script
+    // Ensure username is set and remove legacy scrypt passwordHash field if present
     await Admin.collection.updateOne(
       { _id: admin._id },
-      { $unset: { passwordHash: 1 } }
+      { $set: { username: item.username }, $unset: { passwordHash: 1 } }
     );
 
     console.log(`✅ Seeded admin "${item.username}" (${item.email}) with bcrypt.`);
