@@ -1,4 +1,5 @@
 import { Employee, Project, Task, TaskActivity, TaskAttachment, TaskStatus } from '../types';
+import { getApiUrl, getAuthHeaders } from '../config/api';
 import { employeeService } from './employeeService';
 import { projectService } from './projectService';
 import { isTaskAssignedToEmployee, matchesEmployee, mockStore, norm } from './mockStore';
@@ -53,7 +54,7 @@ function generateNextTaskCode(tasks: Task[]): string {
 
 export const taskService = {
   /**
-   * Fetch all tasks from local mock store
+   * Fetch all tasks from backend API
    */
   async getTasks(filters?: {
     assignedEmployeeId?: string;
@@ -65,65 +66,38 @@ export const taskService = {
     projectId?: string;
     dueDate?: string;
   }): Promise<Task[]> {
-    let tasks = mockStore.getTasks();
-    const employees = mockStore.getEmployees();
-
+    const params = new URLSearchParams();
     const empFilter = filters?.assignedEmployeeId || (filters?.employee !== 'All' ? filters?.employee : undefined);
-    if (empFilter) {
-      const matchedEmp = employees.find((e) => matchesEmployee(e, empFilter));
-      if (matchedEmp) {
-        tasks = tasks.filter((t) => isTaskAssignedToEmployee(matchedEmp, t));
-      } else {
-        const q = norm(empFilter);
-        tasks = tasks.filter(
-          (t) =>
-            norm(t.assignedEmployeeId) === q ||
-            norm(t.assignedEmployeeName) === q ||
-            norm(t.assignedEmployeeEmail) === q
-        );
-      }
-    }
-
-    if (filters?.status && filters.status !== 'All') {
-      tasks = tasks.filter((t) => norm(t.status) === norm(filters.status));
-    }
-
-    if (filters?.priority && filters.priority !== 'All') {
-      tasks = tasks.filter((t) => norm(t.priority) === norm(filters.priority));
-    }
-
+    if (empFilter) params.set('assignedEmployeeId', empFilter);
     const projFilter = filters?.projectId || (filters?.project !== 'All' ? filters?.project : undefined);
-    if (projFilter) {
-      const q = norm(projFilter);
-      tasks = tasks.filter(
-        (t) =>
-          norm(t.projectId) === q ||
-          norm(t.projectCode) === q ||
-          norm(t.projectName) === q
-      );
+    if (projFilter) params.set('projectId', projFilter);
+    if (filters?.status && filters.status !== 'All') params.set('status', filters.status);
+    if (filters?.priority && filters.priority !== 'All') params.set('priority', filters.priority);
+    if (filters?.search && filters.search.trim()) params.set('search', filters.search.trim());
+    const qs = params.toString();
+    const res = await fetch(getApiUrl(`/api/tasks${qs ? `?${qs}` : ''}`), {
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to fetch tasks');
     }
-
-    if (filters?.search && filters.search.trim()) {
-      const q = norm(filters.search);
-      tasks = tasks.filter(
-        (t) =>
-          norm(t.taskName).includes(q) ||
-          norm(t.taskId).includes(q) ||
-          norm(t.description).includes(q) ||
-          norm(t.projectName).includes(q) ||
-          norm(t.assignedEmployeeName).includes(q)
-      );
-    }
-
-    return tasks;
+    return json.data || [];
   },
 
   /**
-   * Fetch single task by ID or code from local mock store
+   * Fetch single task by ID or code from backend API
    */
   async getTaskById(taskId: string): Promise<Task | null> {
-    const tasks = mockStore.getTasks();
-    return tasks.find((t) => matchesTask(t, taskId)) || null;
+    const res = await fetch(getApiUrl(`/api/tasks/${encodeURIComponent(taskId)}`), {
+      headers: { ...getAuthHeaders() },
+    });
+    if (res.status === 404) return null;
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to fetch task');
+    }
+    return json.data || null;
   },
 
   /**

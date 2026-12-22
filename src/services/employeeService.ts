@@ -70,44 +70,38 @@ function generateNextEmployeeCode(employees: Employee[]): string {
 
 export const employeeService = {
   /**
-   * Fetch all employees from local mock store
+   * Fetch all employees from backend API
    */
   async getEmployees(filters?: EmployeeFilterParams): Promise<Employee[]> {
-    let list = mockStore.getEmployees();
-
-    if (filters?.search && filters.search.trim()) {
-      const q = norm(filters.search);
-      list = list.filter(
-        (emp) =>
-          norm(emp.name).includes(q) ||
-          norm(emp.employeeId).includes(q) ||
-          norm(emp.email).includes(q) ||
-          norm(emp.designation).includes(q) ||
-          norm(emp.department).includes(q)
-      );
+    const params = new URLSearchParams();
+    if (filters?.search && filters.search.trim()) params.set('search', filters.search.trim());
+    if (filters?.designation && filters.designation !== 'All') params.set('designation', filters.designation);
+    if (filters?.status && filters.status !== 'All') params.set('status', filters.status);
+    if (filters?.department && filters.department !== 'All') params.set('department', filters.department);
+    const qs = params.toString();
+    const res = await fetch(getApiUrl(`/api/employees${qs ? `?${qs}` : ''}`), {
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to fetch employees');
     }
-
-    if (filters?.designation && filters.designation !== 'All') {
-      list = list.filter((emp) => norm(emp.designation) === norm(filters.designation));
-    }
-
-    if (filters?.status && filters.status !== 'All') {
-      list = list.filter((emp) => norm(emp.accountStatus) === norm(filters.status));
-    }
-
-    if (filters?.department && filters.department !== 'All') {
-      list = list.filter((emp) => norm(emp.department) === norm(filters.department));
-    }
-
-    return list;
+    return json.data || [];
   },
 
   /**
-   * Fetch a single employee by ID, Employee ID code, or email from local mock store
+   * Fetch a single employee by ID, Employee ID code, or email from backend API
    */
   async getEmployeeById(idOrEmpId: string): Promise<Employee | null> {
-    const list = mockStore.getEmployees();
-    return list.find((emp) => matchesEmployee(emp, idOrEmpId)) || null;
+    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpId)}`), {
+      headers: { ...getAuthHeaders() },
+    });
+    if (res.status === 404) return null;
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to fetch employee');
+    }
+    return json.data || null;
   },
 
   /**

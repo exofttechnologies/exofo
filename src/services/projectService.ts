@@ -1,4 +1,5 @@
 import { Project, ProjectFeature, ProjectEmployee, ProjectCredential, ProjectInvoice, Employee } from '../types';
+import { getApiUrl, getAuthHeaders } from '../config/api';
 import { employeeService } from './employeeService';
 import { isEmployeeAssignedToProject, mockStore, norm } from './mockStore';
 
@@ -80,39 +81,37 @@ export const projectService = {
   },
 
   /**
-   * Fetch all projects from local mock store
+   * Fetch all projects from backend API
    */
   async getAllProjects(filters?: { status?: string; search?: string; priority?: string }): Promise<Project[]> {
-    let projects = mockStore.getProjects();
-
-    if (filters?.status && filters.status !== 'All') {
-      projects = projects.filter((p) => norm(p.status) === norm(filters.status));
+    const params = new URLSearchParams();
+    if (filters?.status && filters.status !== 'All') params.set('status', filters.status);
+    if (filters?.priority && filters.priority !== 'All') params.set('priority', filters.priority);
+    if (filters?.search && filters.search.trim()) params.set('search', filters.search.trim());
+    const qs = params.toString();
+    const res = await fetch(getApiUrl(`/api/projects${qs ? `?${qs}` : ''}`), {
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to fetch projects');
     }
-    if (filters?.priority && filters.priority !== 'All') {
-      projects = projects.filter((p) => norm(p.priority) === norm(filters.priority));
-    }
-    if (filters?.search && filters.search.trim()) {
-      const q = norm(filters.search);
-      projects = projects.filter(
-        (p) =>
-          norm(p.name).includes(q) ||
-          norm(p.projectCode).includes(q) ||
-          norm(p.description).includes(q) ||
-          norm(p.category).includes(q) ||
-          norm(p.client?.name).includes(q) ||
-          norm(p.client?.company).includes(q)
-      );
-    }
-
-    return projects;
+    return json.data || [];
   },
 
   /**
-   * Fetch a single project by ID or Code from local mock store
+   * Fetch a single project by ID or Code from backend API
    */
   async getProjectById(projectId: string): Promise<Project | null> {
-    const projects = mockStore.getProjects();
-    return projects.find((p) => matchesProject(p, projectId)) || null;
+    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}`), {
+      headers: { ...getAuthHeaders() },
+    });
+    if (res.status === 404) return null;
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to fetch project');
+    }
+    return json.data || null;
   },
 
   /**
