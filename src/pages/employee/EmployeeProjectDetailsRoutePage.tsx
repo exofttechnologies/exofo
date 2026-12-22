@@ -321,11 +321,11 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
       {/* Section Preview Modal for Secondary Read-Only Sections */}
       {activePreviewSection && project && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-fade-in"
           onClick={() => setActivePreviewSection(null)}
         >
           <div
-            className="w-full max-w-lg bg-white/95 backdrop-blur-2xl rounded-[28px] shadow-2xl border border-white overflow-hidden"
+            className="w-full max-w-lg bg-white/95 rounded-[28px] shadow-2xl border border-white overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFF]">

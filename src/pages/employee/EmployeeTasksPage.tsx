@@ -262,7 +262,7 @@ export const EmployeeTasksPage: React.FC = () => {
                 tabIndex={0}
                 className="group relative pt-3.5 cursor-pointer select-none transition-all duration-200 hover:-translate-y-0.5"
               >
-                <div className="absolute top-0 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-t-[12px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                <div className="absolute top-0 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-t-[12px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                   <span className={`w-1.5 h-1.5 rounded-full ${card.tabDot}`} />
                   <span className="text-[10px] sm:text-[11px] font-bold text-slate-800 tracking-tight whitespace-nowrap">
                     {card.label}
@@ -270,7 +270,7 @@ export const EmployeeTasksPage: React.FC = () => {
                 </div>
 
                 <div
-                  className={`relative overflow-hidden rounded-[22px] rounded-tl-[6px] bg-white/75 backdrop-blur-xl p-4 sm:p-5 transition-all ${
+                  className={`relative overflow-hidden rounded-[22px] rounded-tl-[6px] bg-white/75 p-4 sm:p-5 transition-all ${
                     isSelected
                       ? 'border border-slate-900/20 shadow-[0_12px_30px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/10'
                       : 'border border-white/95 shadow-[0_8px_28px_rgba(0,0,0,0.03)] group-hover:border-white'
@@ -301,7 +301,7 @@ export const EmployeeTasksPage: React.FC = () => {
         {/* Search & Filters Card */}
         <section
           aria-label="Task Search and Filters"
-          className="rounded-[26px] bg-white/70 backdrop-blur-xl border border-white/90 p-4 sm:p-5 shadow-[0_10px_32px_rgba(0,0,0,0.03)] mb-7 space-y-3.5"
+          className="rounded-[26px] bg-white/70 border border-white/90 p-4 sm:p-5 shadow-[0_10px_32px_rgba(0,0,0,0.03)] mb-7 space-y-3.5"
         >
           {/* Full-width Search Input */}
           <div className="relative">
@@ -415,7 +415,7 @@ export const EmployeeTasksPage: React.FC = () => {
 
         {/* Error State */}
         {error && (
-          <div className="mb-7 p-5 rounded-[24px] bg-white/80 backdrop-blur-xl border border-rose-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mb-7 p-5 rounded-[24px] bg-white/80 border border-rose-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center flex-shrink-0">
                 <AlertCircle className="w-5 h-5 text-rose-600" />
@@ -459,12 +459,12 @@ export const EmployeeTasksPage: React.FC = () => {
         {/* Empty State */}
         {!loading && !error && tasks.length === 0 && (
           <div className="relative pt-4">
-            <div className="absolute top-0 left-5 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/90">
+            <div className="absolute top-0 left-5 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/90">
               <FolderOpen className="w-3.5 h-3.5 text-slate-600" />
               <span className="text-[11px] font-bold text-slate-700">Tasks Folder</span>
             </div>
 
-            <div className="rounded-[28px] rounded-tl-[8px] bg-white/70 backdrop-blur-xl border border-white/90 p-10 sm:p-14 text-center shadow-[0_12px_36px_rgba(0,0,0,0.03)]">
+            <div className="rounded-[28px] rounded-tl-[8px] bg-white/70 border border-white/90 p-10 sm:p-14 text-center shadow-[0_12px_36px_rgba(0,0,0,0.03)]">
               <div className="w-14 h-14 rounded-2xl bg-slate-100/90 border border-slate-200/70 flex items-center justify-center mx-auto mb-4 text-slate-500">
                 <CheckSquare className="w-7 h-7 stroke-[1.7]" />
               </div>
@@ -526,7 +526,7 @@ export const EmployeeTasksPage: React.FC = () => {
                   className="group relative pt-4 cursor-pointer select-none flex flex-col transition-all duration-300 hover:-translate-y-1 active:scale-[0.99]"
                 >
                   {/* Folder Top Tab: Task ID + Overdue Warning Badge if applicable */}
-                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-t-[14px] bg-white/90 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-t-[14px] bg-white/90 border border-b-0 border-white/95 shadow-2xs">
                     <span className={`w-1.5 h-1.5 rounded-full ${texture.tabDot}`} />
                     <span className="text-[11px] font-extrabold text-slate-800 tracking-wide">
                       {task.taskId}
@@ -541,7 +541,7 @@ export const EmployeeTasksPage: React.FC = () => {
 
                   {/* Frosted-Glass Front Card */}
                   <div
-                    className={`relative overflow-hidden rounded-[26px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] group-hover:shadow-[0_18px_40px_rgba(15,23,42,0.08)] group-hover:bg-white/90 transition-all flex-1 flex flex-col justify-between ${
+                    className={`relative overflow-hidden rounded-[26px] rounded-tl-[8px] bg-white/75 border p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] group-hover:shadow-[0_18px_40px_rgba(15,23,42,0.08)] group-hover:bg-white/90 transition-all flex-1 flex flex-col justify-between ${
                       overdue ? 'border-rose-200/80' : 'border-white/95'
                     }`}
                   >

@@ -319,7 +319,7 @@ export const EmployeeDetailPage: React.FC = () => {
 
       {/* Confirmation Modal for Account Activation / Deactivation */}
       {isConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-fade-in">
           <div className="w-full max-w-md bg-white rounded-[28px] p-6 shadow-2xl border border-white/80">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 border border-amber-100">
               <AlertTriangle className="w-6 h-6 stroke-[2]" />

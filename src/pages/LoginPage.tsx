@@ -97,7 +97,7 @@ export const LoginPage: React.FC = () => {
       </div>
 
       {/* Desktop Mode Toggle Bar (Visible on Desktop >= 1024px) */}
-      <aside aria-label="Preview settings" className="hidden lg:flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-xs z-20">
+      <aside aria-label="Preview settings" className="hidden lg:flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-white/80 border border-slate-200/80 shadow-xs z-20">
         <span className="text-xs font-bold text-slate-500 mr-1">Preview Mode:</span>
         <button
           onClick={() => setPreviewMode('responsive')}
@@ -128,7 +128,7 @@ export const LoginPage: React.FC = () => {
         className={`w-full transition-all duration-300 ${
           previewMode === 'phone'
             ? 'max-w-[390px] rounded-[44px] overflow-hidden shadow-2xl ring-[10px] ring-slate-800 bg-[#DDE7F6] border-4 border-slate-900 my-auto'
-            : 'max-w-5xl rounded-[32px] overflow-hidden bg-white/40 lg:backdrop-blur-xl lg:border lg:border-white/80 lg:shadow-2xl'
+            : 'max-w-5xl rounded-[32px] overflow-hidden bg-white/40 lg:border lg:border-white/80 lg:shadow-2xl'
         }`}
       >
         <div className={`w-full ${previewMode === 'phone' ? 'flex flex-col' : 'grid grid-cols-1 lg:grid-cols-12 min-h-[620px]'}`}>

@@ -93,7 +93,7 @@ export const EmployeeSummaryCards: React.FC<EmployeeSummaryCardsProps> = ({ coun
           >
             {/* Curved Folder Top Tab */}
             <div
-              className={`absolute top-0 left-3 z-10 flex items-center gap-1.5 px-3 py-1 rounded-t-[12px] bg-white/80 backdrop-blur-md border border-b-0 border-white/90 shadow-2xs ${card.tabBorder}`}
+              className={`absolute top-0 left-3 z-10 flex items-center gap-1.5 px-3 py-1 rounded-t-[12px] bg-white/80 border border-b-0 border-white/90 shadow-2xs ${card.tabBorder}`}
             >
               <Icon className={`w-3.5 h-3.5 ${card.tabColor} stroke-[2.4]`} />
               <span className="text-[11px] font-bold text-slate-800 tracking-tight whitespace-nowrap">
@@ -102,7 +102,7 @@ export const EmployeeSummaryCards: React.FC<EmployeeSummaryCardsProps> = ({ coun
             </div>
 
             {/* Folder Main Card Container */}
-            <div className="relative overflow-hidden rounded-[24px] rounded-tl-[6px] bg-white/70 backdrop-blur-xl border border-white/90 p-4 sm:p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03),0_1px_3px_rgba(0,0,0,0.02)] group-hover:border-white transition-all">
+            <div className="relative overflow-hidden rounded-[24px] rounded-tl-[6px] bg-white/70 border border-white/90 p-4 sm:p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03),0_1px_3px_rgba(0,0,0,0.02)] group-hover:border-white transition-all">
               {/* Subtle Decorative Abstract Flowing Texture */}
               <div
                 className={`absolute -top-10 -right-10 w-32 h-32 rounded-full pointer-events-none blur-2xl opacity-70 group-hover:opacity-100 transition-opacity ${card.accentGlow}`}

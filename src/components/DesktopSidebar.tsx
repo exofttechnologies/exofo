@@ -43,7 +43,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   };
 
   return (
-    <aside className="w-64 bg-white/80 backdrop-blur-xl border-r border-slate-200/80 p-6 flex flex-col justify-between hidden lg:flex select-none flex-shrink-0 min-h-screen sticky top-0 h-screen">
+    <aside className="w-64 bg-white/80 border-r border-slate-200/80 p-6 flex flex-col justify-between hidden lg:flex select-none flex-shrink-0 min-h-screen sticky top-0 h-screen">
       {/* Brand Header */}
       <div>
         <div 

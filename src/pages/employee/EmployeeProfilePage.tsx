@@ -149,7 +149,7 @@ export const EmployeeProfilePage: React.FC = () => {
 
         {/* Error State */}
         {error && (
-          <div className="mb-7 p-5 rounded-[24px] bg-white/80 backdrop-blur-xl border border-rose-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mb-7 p-5 rounded-[24px] bg-white/80 border border-rose-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-rose-700">
               <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center flex-shrink-0">
                 <AlertCircle className="w-5 h-5 text-rose-600" />
@@ -191,14 +191,14 @@ export const EmployeeProfilePage: React.FC = () => {
           <div className="space-y-7">
             {/* ── 1. Employee Profile Overview Folder Card ── */}
             <section className="relative pt-4 select-none">
-              <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+              <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                 <span className="text-[11px] font-extrabold text-slate-800 tracking-wide">
                   {employee.employeeId}
                 </span>
               </div>
 
-              <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-7 shadow-[0_14px_38px_rgba(15,23,42,0.04),0_2px_6px_rgba(15,23,42,0.02)]">
+              <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-7 shadow-[0_14px_38px_rgba(15,23,42,0.04),0_2px_6px_rgba(15,23,42,0.02)]">
                 {/* Subtle Abstract Texture Accents */}
                 <div
                   className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-blue-500/18 via-sky-400/10 to-transparent blur-2xl pointer-events-none"
@@ -273,12 +273,12 @@ export const EmployeeProfilePage: React.FC = () => {
             <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
               {/* Card A: Personal Information */}
               <div className="relative pt-4 flex flex-col">
-                <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                   <User className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
                   <span className="text-[11px] font-bold text-slate-800">Personal Info</span>
                 </div>
 
-                <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] flex-1 flex flex-col justify-between">
+                <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] flex-1 flex flex-col justify-between">
                   <div
                     className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/12 via-sky-300/5 to-transparent blur-2xl pointer-events-none"
                     aria-hidden="true"
@@ -357,12 +357,12 @@ export const EmployeeProfilePage: React.FC = () => {
 
               {/* Card B: Employment Details (Strictly Read-Only) */}
               <div className="relative pt-4 flex flex-col">
-                <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                   <Briefcase className="w-3.5 h-3.5 text-slate-800 stroke-[2.2]" />
                   <span className="text-[11px] font-bold text-slate-800">Employment Record</span>
                 </div>
 
-                <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] flex-1 flex flex-col justify-between">
+                <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] flex-1 flex flex-col justify-between">
                   <div
                     className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br from-slate-900/12 via-slate-400/5 to-transparent blur-2xl pointer-events-none"
                     aria-hidden="true"
@@ -473,14 +473,14 @@ export const EmployeeProfilePage: React.FC = () => {
                     tabIndex={0}
                     className="group relative pt-3.5 cursor-pointer select-none transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
                   >
-                    <div className="absolute top-0 left-3.5 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-[12px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                    <div className="absolute top-0 left-3.5 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-[12px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                       <span className={`w-1.5 h-1.5 rounded-full ${card.tabDot}`} />
                       <span className="text-[11px] font-bold text-slate-800 tracking-tight">
                         {card.label}
                       </span>
                     </div>
 
-                    <div className="relative overflow-hidden rounded-[22px] rounded-tl-[6px] bg-white/75 backdrop-blur-xl border border-white/95 p-4 sm:p-5 shadow-[0_8px_28px_rgba(0,0,0,0.03)] group-hover:bg-white/90 transition-all">
+                    <div className="relative overflow-hidden rounded-[22px] rounded-tl-[6px] bg-white/75 border border-white/95 p-4 sm:p-5 shadow-[0_8px_28px_rgba(0,0,0,0.03)] group-hover:bg-white/90 transition-all">
                       <div
                         className={`absolute -top-8 -right-8 w-24 h-24 rounded-full bg-gradient-to-br ${card.glow} blur-xl pointer-events-none`}
                       />
@@ -506,12 +506,12 @@ export const EmployeeProfilePage: React.FC = () => {
 
             {/* ── 4. Account Settings Section ── */}
             <section className="relative pt-4 select-none">
-              <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+              <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-slate-800 stroke-[2.2]" />
                 <span className="text-[11px] font-bold text-slate-800">Security & Session</span>
               </div>
 
-              <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)]">
+              <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)]">
                 <div
                   className="absolute -bottom-16 -right-12 w-48 h-48 rounded-full bg-gradient-to-tr from-rose-500/12 via-blue-400/5 to-transparent blur-2xl pointer-events-none"
                   aria-hidden="true"
@@ -608,11 +608,11 @@ export const EmployeeProfilePage: React.FC = () => {
       {/* Logout Confirmation Dialog */}
       {isLogoutConfirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-fade-in"
           onClick={() => setIsLogoutConfirmOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-[28px] bg-white/95 backdrop-blur-2xl border border-white shadow-2xl p-6 space-y-4"
+            className="w-full max-w-sm rounded-[28px] bg-white/95 border border-white shadow-2xl p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"

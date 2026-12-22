@@ -164,7 +164,7 @@ export const TasksPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate(`/projects/${activeProject.id}`)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white/90 shadow-2xs transition-all active:scale-95"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 px-3.5 py-1.5 rounded-full bg-white/80 border border-white/90 shadow-2xs transition-all active:scale-95"
             >
               <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Back to {activeProject.name}</span>
@@ -212,7 +212,7 @@ export const TasksPage: React.FC = () => {
               type="button"
               onClick={() => setIsNotificationsOpen(true)}
               aria-label="Notifications"
-              className="lg:hidden w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-white/90 flex items-center justify-center text-slate-700 hover:text-slate-900 active:scale-95 transition-all"
+              className="lg:hidden w-10 h-10 rounded-full bg-white/85 border border-white/90 flex items-center justify-center text-slate-700 hover:text-slate-900 active:scale-95 transition-all"
             >
               <Bell className="w-4 h-4" />
             </button>
@@ -237,7 +237,7 @@ export const TasksPage: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search tasks by name, ID, or project..."
-              className="w-full pl-11 pr-9 py-3 rounded-2xl bg-white/75 backdrop-blur-xl border border-white/90 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10 transition-all"
+              className="w-full pl-11 pr-9 py-3 rounded-2xl bg-white/75 border border-white/90 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10 transition-all"
             />
             {search && (
               <button
@@ -254,7 +254,7 @@ export const TasksPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsFiltersExpanded((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl border text-xs font-bold backdrop-blur-xl transition-all flex-shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl border text-xs font-bold transition-all flex-shrink-0 ${
               isFiltersExpanded || hasActiveFilters
                 ? 'bg-slate-900 text-white border-slate-900'
                 : 'bg-white/75 text-slate-700 border-white/90 hover:bg-white'
@@ -517,7 +517,7 @@ export const TasksPage: React.FC = () => {
                       navigate(`/tasks/${targetId}`);
                     }
                   }}
-                  className="group rounded-[22px] bg-white/75 hover:bg-white/95 backdrop-blur-xl border border-white/90 hover:border-slate-300/80 px-4 py-4 sm:px-6 sm:py-4.5 transition-all cursor-pointer select-none flex items-center justify-between gap-4"
+                  className="group rounded-[22px] bg-white/75 hover:bg-white/95 border border-white/90 hover:border-slate-300/80 px-4 py-4 sm:px-6 sm:py-4.5 transition-all cursor-pointer select-none flex items-center justify-between gap-4"
                 >
                   {/* Left: Title + Metadata + Mini Progress */}
                   <div className="min-w-0 flex-1 space-y-1.5">

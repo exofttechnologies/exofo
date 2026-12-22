@@ -115,11 +115,11 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/40 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/40 animate-fade-in"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-sm h-full bg-white/95 backdrop-blur-2xl shadow-2xl border-l border-white/80 flex flex-col justify-between overflow-hidden animate-slide-left select-none"
+        className="w-full max-w-sm h-full bg-white/95 shadow-2xl border-l border-white/80 flex flex-col justify-between overflow-hidden animate-slide-left select-none"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

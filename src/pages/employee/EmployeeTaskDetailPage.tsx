@@ -137,7 +137,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
 
         {/* Error State */}
         {!loading && (error || !task) && (
-          <div className="rounded-[28px] bg-white/80 backdrop-blur-xl border border-rose-200 p-8 sm:p-12 text-center max-w-lg mx-auto">
+          <div className="rounded-[28px] bg-white/80 border border-rose-200 p-8 sm:p-12 text-center max-w-lg mx-auto">
             <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4">
               <AlertCircle className="w-7 h-7" />
             </div>
@@ -195,12 +195,12 @@ export const EmployeeTaskDetailPage: React.FC = () => {
               <div className="lg:col-span-7 space-y-6">
                 {/* A. Task Overview Folder Card */}
                 <section className="relative pt-4">
-                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                     <FileText className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
                     <span className="text-[11px] font-bold text-slate-800">Task Overview</span>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-5">
+                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-5">
                     <div
                       className="absolute -top-14 -right-14 w-48 h-48 rounded-full bg-gradient-to-br from-blue-500/14 via-sky-300/5 to-transparent blur-2xl pointer-events-none"
                       aria-hidden="true"
@@ -261,12 +261,12 @@ export const EmployeeTaskDetailPage: React.FC = () => {
 
                 {/* C. Task Requirements & Attachments Card */}
                 <section className="relative pt-4">
-                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                     <ListChecks className="w-3.5 h-3.5 text-slate-800 stroke-[2.2]" />
                     <span className="text-[11px] font-bold text-slate-800">Requirements</span>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
+                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
                     <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
                       Task Instructions & Attachments
                     </h2>
@@ -332,12 +332,12 @@ export const EmployeeTaskDetailPage: React.FC = () => {
               <div className="lg:col-span-5 space-y-6">
                 {/* D. Task Progress Card */}
                 <section className="relative pt-4">
-                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                     <TrendingUp className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
                     <span className="text-[11px] font-bold text-slate-800">Progress Status</span>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
+                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
                     <div
                       className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br from-rose-500/12 via-blue-400/5 to-transparent blur-2xl pointer-events-none"
                       aria-hidden="true"
@@ -379,12 +379,12 @@ export const EmployeeTaskDetailPage: React.FC = () => {
 
                 {/* B. Assignment Information Card */}
                 <section className="relative pt-4">
-                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+                  <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                     <UserCheck className="w-3.5 h-3.5 text-slate-800 stroke-[2.2]" />
                     <span className="text-[11px] font-bold text-slate-800">Assignment</span>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
+                  <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
                     <h2 className="text-base font-extrabold text-slate-900">Assignment Information</h2>
 
                     <div className="space-y-3">
@@ -441,12 +441,12 @@ export const EmployeeTaskDetailPage: React.FC = () => {
 
             {/* E. Task Activity Timeline Card */}
             <section className="relative pt-4">
-              <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+              <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
                 <History className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
                 <span className="text-[11px] font-bold text-slate-800">Activity Timeline</span>
               </div>
 
-              <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-7 shadow-[0_12px_34px_rgba(15,23,42,0.04)]">
+              <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-7 shadow-[0_12px_34px_rgba(15,23,42,0.04)]">
                 <div className="flex items-center justify-between mb-5">
                   <div>
                     <h2 className="text-base sm:text-lg font-extrabold text-slate-900">

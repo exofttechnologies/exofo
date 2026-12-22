@@ -38,7 +38,7 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
   return (
     <section className="relative pt-4 mb-8 select-none">
       {/* Folder Tab Header */}
-      <div className="absolute top-0 left-4 z-10 flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/80 backdrop-blur-md border border-b-0 border-white/90 shadow-2xs">
+      <div className="absolute top-0 left-4 z-10 flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/80 border border-b-0 border-white/90 shadow-2xs">
         <Layers className="w-3.5 h-3.5 text-slate-800 stroke-[2.4]" />
         <span className="text-[11px] font-bold text-slate-900 tracking-tight">
           Assigned Projects
@@ -49,7 +49,7 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
       </div>
 
       {/* Main Frosted-Glass Card */}
-      <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/70 backdrop-blur-xl border border-white/90 p-5 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.03),0_2px_4px_rgba(0,0,0,0.02)]">
+      <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/70 border border-white/90 p-5 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.03),0_2px_4px_rgba(0,0,0,0.02)]">
         {/* Subtle Decorative Ambient Fluid Gradients */}
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gradient-to-br from-blue-400/10 via-indigo-500/5 to-transparent blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-gradient-to-tr from-rose-400/8 via-slate-400/5 to-transparent blur-3xl pointer-events-none" />

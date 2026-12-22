@@ -23,17 +23,13 @@
 
 /* Glassmorphism Classes */
 .glass-surface {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 8px 30px rgba(18, 97, 232, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .glass-folder-tab {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-bottom: none;
   box-shadow: 0 -4px 18px rgba(18, 97, 232, 0.06);
@@ -82,9 +78,7 @@
 
 /* Translucent pill badge on dark project card */
 .glass-blue-pill {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
@@ -101,11 +95,9 @@
 .liquid-glass-pill {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(241, 246, 255, 0.52) 100%
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(241, 246, 255, 0.92) 100%
   );
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     0 10px 30px rgba(15, 23, 42, 0.1),

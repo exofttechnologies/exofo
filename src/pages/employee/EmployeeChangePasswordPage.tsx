@@ -167,12 +167,12 @@ export const EmployeeChangePasswordPage: React.FC = () => {
         {/* Change Password Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="relative pt-4">
-            <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 backdrop-blur-md border border-b-0 border-white/95 shadow-2xs">
+            <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
               <Key className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
               <span className="text-[11px] font-bold text-slate-800">Password Security</span>
             </div>
 
-            <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 backdrop-blur-xl border border-white/95 p-5 sm:p-7 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="relative overflow-hidden rounded-[28px] rounded-tl-[8px] bg-white/75 border border-white/95 p-5 sm:p-7 shadow-[0_12px_34px_rgba(15,23,42,0.04)] space-y-4">
               <div
                 className="absolute -top-14 -right-14 w-48 h-48 rounded-full bg-gradient-to-br from-blue-500/15 via-slate-400/5 to-transparent blur-2xl pointer-events-none"
                 aria-hidden="true"

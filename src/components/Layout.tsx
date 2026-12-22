@@ -62,7 +62,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="flex-1 flex flex-col min-w-0">
           {/* Desktop Top Header Bar (Hidden on home page where the Welcome card serves as header) */}
           {location.pathname !== '/' && (
-            <header className="hidden lg:flex items-center justify-between px-8 py-4 bg-white/60 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-30">
+            <header className="hidden lg:flex items-center justify-between px-8 py-4 bg-white/60 border-b border-slate-200/60 sticky top-0 z-30">
               {/* Search Bar */}
               <div className="relative w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
