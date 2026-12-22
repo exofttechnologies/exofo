@@ -7,6 +7,9 @@ const connectDB = require('./config/db');
 
 const app = express();
 
+// Trust single reverse proxy (e.g. Nginx on AWS EC2) without allowing IP spoofing
+app.set('trust proxy', 1);
+
 // ── Database ───────────────────────────────────────────────────────────────────
 connectDB();
 
@@ -41,23 +44,30 @@ app.use(
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Global rate limiting — 100 req/15min per IP
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { success: false, message: 'Too many requests. Please slow down.' },
-  })
-);
-
-// Stricter limiter for auth endpoints — 10 attempts/15min
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: { success: false, message: 'Too many login attempts. Please wait 15 minutes.' },
+// Global API rate limiting — 100 req/min per IP (skips /api/auth to avoid double-limiting)
+const globalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => req.originalUrl.startsWith('/api/auth'),
+  message: { success: false, message: 'Too many requests. Please slow down.' },
 });
+
+// Authentication rate limiting — 10 attempts / 10 min per IP (counts failed attempts)
+const authLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipFailedRequests: false,
+  message: {
+    success: false,
+    message: 'Too many login attempts. Please wait 10 minutes before trying again.',
+  },
+});
+
+app.use('/api', globalLimiter);
 
 // ── Routes ─────────────────────────────────────────────────────────────────────
 app.use('/api/auth', authLimiter, require('./routes/auth'));
