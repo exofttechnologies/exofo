@@ -16,6 +16,7 @@ app.use(helmet());
 // CORS — allow frontend origin
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
+  'https://exofo.exofttechnologies.com',
   'http://127.0.0.1:5173',
   'http://localhost:3000',
   'http://localhost:4173', // Vite preview
