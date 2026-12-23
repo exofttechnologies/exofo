@@ -40,7 +40,7 @@ export const ProjectPhasesSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Sections</span>
@@ -88,11 +88,11 @@ export const ProjectPhasesSectionPage: React.FC = () => {
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 font-black text-sm flex items-center justify-center border border-blue-100 flex-shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 text-black font-black text-sm flex items-center justify-center border border-blue-100 flex-shrink-0">
                     0{index + 1}
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    <h3 className="text-base font-bold text-slate-900 group-hover:text-black transition-colors">
                       {phase.name}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
@@ -106,7 +106,7 @@ export const ProjectPhasesSectionPage: React.FC = () => {
                     phase.status === 'Completed'
                       ? 'bg-emerald-50 text-emerald-600'
                       : phase.status === 'In Progress'
-                      ? 'bg-blue-50 text-blue-600'
+                      ? 'bg-blue-50 text-black'
                       : 'bg-slate-100 text-slate-600'
                   }`}>
                     {phase.status}

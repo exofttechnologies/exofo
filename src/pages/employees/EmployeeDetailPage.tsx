@@ -15,10 +15,12 @@ import {
   AlertTriangle, 
   ArrowRight,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Trash2
 } from 'lucide-react';
 import { Employee, Project, Task } from '../../types';
 import { employeeService, EmployeeAssignmentsData } from '../../services/employeeService';
+import { AppPopupModal } from '../../components/AppPopupModal';
 
 export const EmployeeDetailPage: React.FC = () => {
   const { employeeId } = useParams<{ employeeId: string }>();
@@ -31,6 +33,9 @@ export const EmployeeDetailPage: React.FC = () => {
   // Status Toggle Confirmation Modal
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isTogglingStatus, setIsTogglingStatus] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const loadData = async () => {
@@ -71,6 +76,23 @@ export const EmployeeDetailPage: React.FC = () => {
       alert(`Error updating account status: ${err.message}`);
     } finally {
       setIsTogglingStatus(false);
+    }
+  };
+
+  const handleDeleteEmployee = async () => {
+    if (!assignmentsData) return;
+    try {
+      setIsDeleting(true);
+      setDeleteError(null);
+      await employeeService.deleteEmployee(
+        assignmentsData.employee.id || assignmentsData.employee.employeeId
+      );
+      setIsDeleteModalOpen(false);
+      navigate('/employees', { replace: true });
+    } catch (err: any) {
+      setDeleteError(err.message || 'Failed to delete employee.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -126,7 +148,7 @@ export const EmployeeDetailPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <button
           onClick={() => navigate('/employees')}
-          className="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Employees</span>
@@ -136,7 +158,7 @@ export const EmployeeDetailPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => navigate(`/employees/${employee.employeeId}/assignments`)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:text-blue-600 font-bold text-xs shadow-2xs transition-all active:scale-95 whitespace-nowrap"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:text-black font-bold text-xs shadow-2xs transition-all active:scale-95 whitespace-nowrap"
           >
             <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
             <span>View Assignments</span>
@@ -144,7 +166,7 @@ export const EmployeeDetailPage: React.FC = () => {
 
           <button
             onClick={() => navigate(`/employees/${employee.employeeId}/edit`)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs shadow-2xs hover:bg-blue-100 transition-all active:scale-95 whitespace-nowrap"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-blue-50 border border-blue-200 text-black font-bold text-xs shadow-2xs hover:bg-blue-100 transition-all active:scale-95 whitespace-nowrap"
           >
             <Edit3 className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Edit Employee</span>
@@ -161,6 +183,17 @@ export const EmployeeDetailPage: React.FC = () => {
             <Power className="w-3.5 h-3.5 flex-shrink-0" />
             <span>{employee.accountStatus === 'Active' ? 'Deactivate' : 'Activate'}</span>
           </button>
+
+          <button
+            onClick={() => {
+              setDeleteError(null);
+              setIsDeleteModalOpen(true);
+            }}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-95 whitespace-nowrap"
+          >
+            <Trash2 className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Delete</span>
+          </button>
         </div>
       </div>
 
@@ -174,7 +207,7 @@ export const EmployeeDetailPage: React.FC = () => {
 
           <div className="flex-1 min-w-0 w-full">
             <div className="flex items-center justify-center sm:justify-start gap-2 mb-2 flex-wrap">
-              <span className="px-3 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-xs border border-blue-100">
+              <span className="px-3 py-0.5 rounded-full bg-blue-50 text-black font-extrabold text-xs border border-blue-100">
                 {employee.employeeId}
               </span>
               <span className={`inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold border ${
@@ -191,7 +224,7 @@ export const EmployeeDetailPage: React.FC = () => {
               {employee.name}
             </h1>
             <p className="text-sm font-semibold text-slate-500 mt-0.5">
-              {employee.designation} • <span className="text-blue-600 font-bold">{employee.department}</span>
+              {employee.designation} • <span className="text-black font-bold">{employee.department}</span>
             </p>
 
             {/* Joining Date & Contacts */}
@@ -219,12 +252,12 @@ export const EmployeeDetailPage: React.FC = () => {
         <div className="glass-surface rounded-[26px] p-5 sm:p-6 border border-white/80 shadow-glass space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Folder className="w-4 h-4 text-blue-600" />
+              <Folder className="w-4 h-4 text-black" />
               <span>Assigned Projects ({assignedProjects.length})</span>
             </h2>
             <button
               onClick={() => navigate(`/employees/${employee.employeeId}/assignments`)}
-              className="text-[11px] font-bold text-blue-600 hover:underline"
+              className="text-[11px] font-bold text-black hover:underline"
             >
               View All
             </button>
@@ -239,11 +272,11 @@ export const EmployeeDetailPage: React.FC = () => {
                   className="p-3.5 rounded-2xl bg-white/90 border border-slate-100 hover:border-blue-200 transition-all flex items-center justify-between cursor-pointer group shadow-2xs"
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-blue-50 text-black flex items-center justify-center font-bold text-xs flex-shrink-0">
                       <Folder className="w-4 h-4" />
                     </div>
                     <div className="truncate">
-                      <p className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                      <p className="text-xs font-bold text-slate-900 group-hover:text-black transition-colors truncate">
                         {proj.name}
                       </p>
                       <p className="text-[10px] text-slate-400 font-semibold">
@@ -266,12 +299,12 @@ export const EmployeeDetailPage: React.FC = () => {
         <div className="glass-surface rounded-[26px] p-5 sm:p-6 border border-white/80 shadow-glass space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <CheckCircle2 className="w-4 h-4 text-black" />
               <span>Current Task Summary</span>
             </h2>
             <button
               onClick={() => navigate(`/employees/${employee.employeeId}/assignments`)}
-              className="text-[11px] font-bold text-blue-600 hover:underline"
+              className="text-[11px] font-bold text-black hover:underline"
             >
               Task Details
             </button>
@@ -284,8 +317,8 @@ export const EmployeeDetailPage: React.FC = () => {
               <span className="text-[10px] font-bold text-slate-400 uppercase">Total Tasks</span>
             </div>
             <div className="p-3 rounded-2xl bg-blue-50 border border-blue-100">
-              <span className="text-lg font-extrabold text-blue-700 block">{inProgressTasks}</span>
-              <span className="text-[10px] font-bold text-blue-600 uppercase">In Progress</span>
+              <span className="text-lg font-extrabold text-black block">{inProgressTasks}</span>
+              <span className="text-[10px] font-bold text-black uppercase">In Progress</span>
             </div>
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-lg font-extrabold text-slate-700 block">{pendingTasks}</span>
@@ -303,7 +336,7 @@ export const EmployeeDetailPage: React.FC = () => {
                   className="p-3 rounded-xl bg-white/80 border border-slate-100 text-xs flex items-center justify-between cursor-pointer hover:border-blue-200 transition-colors"
                 >
                   <span className="font-bold text-slate-800 truncate pr-2">{t.taskName}</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 flex-shrink-0">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-black flex-shrink-0">
                     {t.status}
                   </span>
                 </div>
@@ -318,51 +351,51 @@ export const EmployeeDetailPage: React.FC = () => {
       </div>
 
       {/* Confirmation Modal for Account Activation / Deactivation */}
-      {isConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-fade-in">
-          <div className="w-full max-w-md bg-white rounded-[28px] p-6 shadow-2xl border border-white/80">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 border border-amber-100">
-              <AlertTriangle className="w-6 h-6 stroke-[2]" />
-            </div>
+      <AppPopupModal
+        isOpen={isConfirmModalOpen}
+        onClose={() => !isTogglingStatus && setIsConfirmModalOpen(false)}
+        variant={employee.accountStatus === 'Active' ? 'warning' : 'success'}
+        illustration={employee.accountStatus === 'Active' ? 'warning' : 'check'}
+        title={employee.accountStatus === 'Active' ? 'Deactivate Account?' : 'Activate Account?'}
+        description={
+          employee.accountStatus === 'Active'
+            ? `Deactivating ${employee.name}'s account will suspend their system login access immediately.`
+            : `Activating ${employee.name}'s account will grant them full access according to their role.`
+        }
+        primaryLabel={
+          isTogglingStatus
+            ? 'Updating...'
+            : employee.accountStatus === 'Active'
+            ? 'Confirm Deactivation'
+            : 'Confirm Activation'
+        }
+        onPrimary={handleToggleStatus}
+        primaryLoading={isTogglingStatus}
+        secondaryLabel="Cancel"
+        onSecondary={() => setIsConfirmModalOpen(false)}
+      />
 
-            <h3 className="text-lg font-bold text-slate-900 mb-1">
-              {employee.accountStatus === 'Active' ? 'Deactivate Account?' : 'Activate Account?'}
-            </h3>
-            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-              {employee.accountStatus === 'Active'
-                ? `Deactivating ${employee.name}'s account will suspend their system login access immediately.`
-                : `Activating ${employee.name}'s account will grant them full access according to their role.`}
-            </p>
-
-            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => setIsConfirmModalOpen(false)}
-                disabled={isTogglingStatus}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 border border-slate-200 sm:border-transparent"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleToggleStatus}
-                disabled={isTogglingStatus}
-                className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-white text-xs font-bold shadow-sm transition-all ${
-                  employee.accountStatus === 'Active'
-                    ? 'bg-rose-600 hover:bg-rose-700'
-                    : 'bg-emerald-600 hover:bg-emerald-700'
-                }`}
-              >
-                {isTogglingStatus
-                  ? 'Updating...'
-                  : employee.accountStatus === 'Active'
-                  ? 'Confirm Deactivation'
-                  : 'Confirm Activation'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Confirmation Modal for Permanent Deletion */}
+      <AppPopupModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => !isDeleting && setIsDeleteModalOpen(false)}
+        variant="danger"
+        illustration="trash"
+        title="Delete Employee?"
+        description={
+          <>
+            Are you sure you want to permanently delete{' '}
+            <span className="font-semibold text-slate-800">{employee.name}</span>{' '}
+            ({employee.employeeId})? This removes their account from the database and unassigns them from active projects.
+          </>
+        }
+        primaryLabel={isDeleting ? 'Deleting...' : 'Delete Employee'}
+        onPrimary={handleDeleteEmployee}
+        primaryLoading={isDeleting}
+        secondaryLabel="Cancel"
+        onSecondary={() => setIsDeleteModalOpen(false)}
+        error={deleteError}
+      />
     </div>
   );
 };

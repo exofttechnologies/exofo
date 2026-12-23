@@ -1,14 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { employeeService, EmployeeDashboardData } from '../../services/employeeService';
-import { EmployeeHeader } from '../../components/employee/EmployeeHeader';
+import { todoService } from '../../services/todoService';
+import { EmployeeHeroSection } from '../../components/employee/EmployeeHeroSection';
+import { EmployeeWeeklyCalendar } from '../../components/employee/EmployeeWeeklyCalendar';
+import { EmployeeDailyTodoCard } from '../../components/employee/EmployeeDailyTodoCard';
 import { EmployeeSummaryCards } from '../../components/employee/EmployeeSummaryCards';
+import { EmployeeTaskOverviewCarousel } from '../../components/employee/EmployeeTaskOverviewCarousel';
 import { EmployeeProjectsCard } from '../../components/employee/EmployeeProjectsCard';
-import { EmployeeTodayTasksCard } from '../../components/employee/EmployeeTodayTasksCard';
-import { EmployeeQuickActionsCard } from '../../components/employee/EmployeeQuickActionsCard';
 import { EmployeeBottomNavigation } from '../../components/employee/EmployeeBottomNavigation';
 import { NotificationsModal } from '../../components/NotificationsModal';
+
+function getTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 export const EmployeeDashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -16,16 +26,19 @@ export const EmployeeDashboardPage: React.FC = () => {
   const [dashboardData, setDashboardData] = useState<EmployeeDashboardData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Modals
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayIso);
+  const [todoDates, setTodoDates] = useState<string[]>([]);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  const loadTodoDates = useCallback(() => {
+    todoService.getTodoDates().then(setTodoDates).catch(() => {});
+  }, []);
 
   const loadData = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      // Always load the authenticated employee's own data from localStorage
       const target =
         localStorage.getItem('exofo_employee_code') ||
         localStorage.getItem('exofo_employee_id') ||
@@ -47,48 +60,56 @@ export const EmployeeDashboardPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    loadTodoDates();
   }, []);
 
-  return (
-    <div 
-      className="min-h-screen w-full bg-[#F7F9FC] text-slate-900 relative antialiased"
-      style={{
-        backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.08) 1.25px, transparent 1.25px)',
-        backgroundSize: '22px 22px',
-      }}
-    >
-      {/* ------------------------------------------------------------------
-          Abstract Ambient Flowing Colors (Behind Selected Sections)
-          ------------------------------------------------------------------ */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
-        {/* Deep Blue ambient glow (top right) */}
-        <div className="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-blue-500/10 blur-[120px]" />
-        {/* Soft Coral / Red ambient accent (middle left) */}
-        <div className="absolute top-1/3 -left-32 w-[460px] h-[460px] rounded-full bg-rose-500/8 blur-[130px]" />
-        {/* Dark Navy / Slate ambient shadow (bottom right) */}
-        <div className="absolute bottom-10 right-1/4 w-[420px] h-[420px] rounded-full bg-slate-900/6 blur-[140px]" />
-      </div>
+  // Collect ISO dates that have assigned tasks due OR personal daily to-dos
+  const taskDueDates = useMemo(() => {
+    const dates = new Set<string>(todoDates);
+    (dashboardData?.assignedTasks || []).forEach((task) => {
+      if (task.dueDate) {
+        dates.add(task.dueDate.slice(0, 10));
+      }
+    });
+    return dates;
+  }, [dashboardData?.assignedTasks, todoDates]);
 
-      {/* Main Responsive Canvas */}
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-32">
-        {/* 1. Header Section */}
-        <EmployeeHeader
+  const tasksForCarousel = useMemo(() => {
+    const all = dashboardData?.assignedTasks || [];
+    const matching = all.filter((t) => t.dueDate && t.dueDate.slice(0, 10) === selectedDate);
+    if (matching.length > 0) return matching;
+    // Show all assigned tasks when the selected day has no specific due-date match
+    return dashboardData?.todayTasks || all;
+  }, [dashboardData, selectedDate]);
+
+  return (
+    <div className="min-h-screen w-full bg-[#F5F8FF] text-slate-900 relative antialiased overflow-x-clip">
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)]">
+        {/* 1. Full-Bleed Matte Black Wave Hero Section + Overlapping Search Pill */}
+        <EmployeeHeroSection
           employee={dashboardData?.employee || null}
           unreadCount={dashboardData?.unreadNotifications ?? 0}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           onOpenProfile={() => navigate('/employee/profile')}
         />
 
+        {/* 2. Weekly Calendar Strip directly below Hero */}
+        <EmployeeWeeklyCalendar
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+          highlightedDates={taskDueDates}
+        />
+
         {/* Error State */}
         {error && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
+          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />
-              <span>{error}</span>
+              <span className="break-words min-w-0">{error}</span>
             </div>
             <button
               onClick={() => loadData()}
-              className="px-3 py-1 bg-white rounded-xl border border-rose-200 text-rose-700 font-bold hover:bg-rose-100 flex items-center gap-1"
+              className="px-3 py-1 bg-white rounded-xl border border-rose-200 text-rose-700 font-bold hover:bg-rose-100 flex items-center gap-1 flex-shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry</span>
@@ -99,50 +120,32 @@ export const EmployeeDashboardPage: React.FC = () => {
         {/* Loading Skeleton */}
         {loading && !dashboardData && (
           <div className="space-y-6 animate-pulse">
-            <div className="h-14 w-80 bg-slate-200/60 rounded-2xl mb-6" />
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-32 bg-white/60 rounded-[24px]" />
-              ))}
+            <div className="h-44 bg-white/70 rounded-[28px]" />
+            <div className="h-56 bg-white/70 rounded-[32px]" />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="h-48 bg-white/70 rounded-[28px]" />
+              <div className="h-48 bg-white/70 rounded-[28px]" />
             </div>
-            <div className="h-64 bg-white/60 rounded-[28px]" />
           </div>
         )}
 
         {dashboardData && (
           <>
-            {/* 2. Welcome Greeting */}
-            <section className="mb-8 select-none">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Welcome back,{' '}
-                <span className="text-slate-900 font-black underline decoration-blue-500/40 decoration-4 underline-offset-4">
-                  {dashboardData.employee.name}
-                </span>
-                !
-              </h1>
-              <p className="text-sm sm:text-base font-semibold text-slate-500 mt-1.5">
-                Here's your work overview.
-              </p>
-            </section>
+            {/* 3. Tasks First (Scrolling Dark Task Overview Carousel) */}
+            <EmployeeTaskOverviewCarousel
+              tasks={tasksForCarousel}
+              employee={dashboardData.employee}
+            />
 
-            {/* 3. Work Summary Cards */}
+            {/* 4. Reminder / Daily To-Do List (Matte Black Header Card) */}
+            <EmployeeDailyTodoCard
+              selectedDate={selectedDate}
+              onDatesChanged={loadTodoDates}
+            />
+
+            {/* 5. Projects (Concave-Notched Summary Cards + Current Assigned Projects) */}
             <EmployeeSummaryCards counts={dashboardData.counts} />
-
-            {/* 4. My Projects Section */}
             <EmployeeProjectsCard projects={dashboardData.assignedProjects} />
-
-            {/* 5. Today's Tasks & Quick Actions Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* Today's Tasks (7 cols on desktop) */}
-              <div className="lg:col-span-7 h-full">
-                <EmployeeTodayTasksCard tasks={dashboardData.todayTasks} />
-              </div>
-
-              {/* Quick Actions (5 cols on desktop) */}
-              <div className="lg:col-span-5 h-full">
-                <EmployeeQuickActionsCard />
-              </div>
-            </div>
           </>
         )}
       </div>
@@ -150,7 +153,7 @@ export const EmployeeDashboardPage: React.FC = () => {
       {/* 6. Floating Pill Bottom Navigation Bar */}
       <EmployeeBottomNavigation />
 
-      {/* Modals & Profile Drawer */}
+      {/* Notifications Modal */}
       <NotificationsModal
         isOpen={isNotificationsOpen}
         onClose={() => setIsNotificationsOpen(false)}
@@ -158,4 +161,3 @@ export const EmployeeDashboardPage: React.FC = () => {
     </div>
   );
 };
-

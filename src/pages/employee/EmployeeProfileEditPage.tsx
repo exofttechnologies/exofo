@@ -171,7 +171,7 @@ export const EmployeeProfileEditPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/employee/profile')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to My Profile</span>
@@ -211,7 +211,7 @@ export const EmployeeProfileEditPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="relative pt-4">
               <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-                <User className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+                <User className="w-3.5 h-3.5 text-black stroke-[2.2]" />
                 <span className="text-[11px] font-bold text-slate-800">Editable Details</span>
               </div>
 

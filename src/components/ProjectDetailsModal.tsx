@@ -22,7 +22,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         {/* Modal Header */}
         <div className="p-6 pb-4 flex items-start justify-between border-b border-slate-100 bg-[#F8FAFF]">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-black text-xs font-semibold mb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
               <span>{project.status}</span>
             </div>
@@ -44,7 +44,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           <div className="bg-[#F5F8FF] rounded-[20px] p-4 border border-[#E6EFFD]">
             <div className="flex justify-between items-center text-sm font-semibold mb-2">
               <span className="text-slate-600 flex items-center gap-1.5">
-                <BarChart3 className="w-4 h-4 text-blue-600" />
+                <BarChart3 className="w-4 h-4 text-black" />
                 Overall Completion
               </span>
               <span className="text-slate-900 font-bold">{project.progress}%</span>
@@ -74,7 +74,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
             <div className="bg-slate-50 rounded-[16px] p-3 text-center border border-slate-100">
               <Clock className="w-4 h-4 text-slate-500 mx-auto mb-1" />
               <div className="text-xs text-slate-500 font-medium">Priority</div>
-              <div className="text-sm font-bold text-blue-600 mt-0.5">High</div>
+              <div className="text-sm font-bold text-black mt-0.5">High</div>
             </div>
           </div>
 
@@ -91,8 +91,8 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                 <span className="text-xs font-semibold text-slate-700">Stripe Payment Gateway Integration</span>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-xl bg-blue-50/60 border border-blue-100">
-                <Clock className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                <span className="text-xs font-semibold text-blue-900">End-to-End User Testing & Security Audit</span>
+                <Clock className="w-4 h-4 text-black flex-shrink-0" />
+                <span className="text-xs font-semibold text-black">End-to-End User Testing & Security Audit</span>
               </div>
             </div>
           </div>

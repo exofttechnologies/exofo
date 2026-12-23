@@ -164,24 +164,31 @@ export const taskService = {
   },
 
   /**
-   * Update task in local mock store
+   * Update task in MongoDB via backend API (and sync local cache)
    */
   async updateTask(taskId: string, updates: Partial<Task>): Promise<Task> {
-    const tasks = mockStore.getTasks();
-    const idx = tasks.findIndex((t) => matchesTask(t, taskId));
-    if (idx === -1) {
-      throw new Error('Task not found');
+    const res = await fetch(getApiUrl(`/api/tasks/${encodeURIComponent(taskId)}`), {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(updates),
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success || !json.data) {
+      throw new Error(json.message || 'Failed to update task.');
     }
 
-    const updated: Task = {
-      ...tasks[idx],
-      ...updates,
-      updatedAt: new Date().toISOString(),
-    };
-
-    const next = [...tasks];
-    next[idx] = updated;
-    mockStore.saveTasks(next);
+    const updated: Task = json.data;
+    const tasks = mockStore.getTasks();
+    const idx = tasks.findIndex((t) => matchesTask(t, taskId) || matchesTask(t, updated.id));
+    if (idx !== -1) {
+      const next = [...tasks];
+      next[idx] = updated;
+      mockStore.saveTasks(next);
+    }
     return updated;
   },
 
@@ -193,13 +200,24 @@ export const taskService = {
   },
 
   /**
-   * Delete task in local mock store
+   * Permanently delete task from MongoDB via backend API (and remove from local cache)
    */
   async deleteTask(taskId: string): Promise<boolean> {
+    const res = await fetch(getApiUrl(`/api/tasks/${encodeURIComponent(taskId)}`), {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to delete task.');
+    }
+
     const tasks = mockStore.getTasks();
     const next = tasks.filter((t) => !matchesTask(t, taskId));
-    if (next.length === tasks.length) return false;
-    mockStore.saveTasks(next);
+    if (next.length !== tasks.length) {
+      mockStore.saveTasks(next);
+    }
     return true;
   },
 

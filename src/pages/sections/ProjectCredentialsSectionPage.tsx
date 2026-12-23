@@ -100,7 +100,7 @@ export const ProjectCredentialsSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Sections</span>
@@ -130,8 +130,8 @@ export const ProjectCredentialsSectionPage: React.FC = () => {
       </div>
 
       {/* Security Notice */}
-      <div className="glass-surface rounded-2xl p-4 mb-6 border border-blue-100 flex items-center gap-3 text-xs text-blue-900">
-        <Key className="w-5 h-5 text-blue-600 flex-shrink-0" />
+      <div className="glass-surface rounded-2xl p-4 mb-6 border border-blue-100 flex items-center gap-3 text-xs text-black">
+        <Key className="w-5 h-5 text-black flex-shrink-0" />
         <span>Passwords are masked by default. Click the eye icon to reveal secrets securely.</span>
       </div>
 
@@ -161,7 +161,7 @@ export const ProjectCredentialsSectionPage: React.FC = () => {
                       href={cred.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1 mt-0.5"
+                      className="text-xs font-semibold text-black hover:underline flex items-center gap-1 mt-0.5"
                     >
                       <span className="truncate">{cred.url}</span>
                       <ExternalLink className="w-3 h-3 flex-shrink-0" />
@@ -187,7 +187,7 @@ export const ProjectCredentialsSectionPage: React.FC = () => {
                     </div>
                     <button
                       onClick={() => handleCopy(cred.username, `${cred.id}-user`)}
-                      className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 shadow-2xs"
+                      className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-black shadow-2xs"
                       title="Copy username"
                     >
                       {copiedId === `${cred.id}-user` ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -205,14 +205,14 @@ export const ProjectCredentialsSectionPage: React.FC = () => {
                     <div className="flex items-center gap-1.5 flex-shrink-0">
                       <button
                         onClick={() => toggleReveal(cred.id)}
-                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 shadow-2xs"
+                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-black shadow-2xs"
                         title={isRevealed ? 'Hide Password' : 'Reveal Password'}
                       >
                         {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
                       <button
                         onClick={() => handleCopy(cred.password, `${cred.id}-pass`)}
-                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 shadow-2xs"
+                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-black shadow-2xs"
                         title="Copy password"
                       >
                         {copiedId === `${cred.id}-pass` ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}

@@ -1,5 +1,6 @@
-import React from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { HashRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { getApiUrl } from './config/api';
 import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -38,6 +39,7 @@ import { EmployeeAssignmentsPage } from './pages/employees/EmployeeAssignmentsPa
 // Project History Pages
 import { ProjectHistoryPage } from './pages/history/ProjectHistoryPage';
 import { HistoricalProjectDetailPage } from './pages/history/HistoricalProjectDetailPage';
+import { ProjectTrashPage } from './pages/history/ProjectTrashPage';
 
 // Admin Profile Pages
 import { ProfilePage } from './pages/ProfilePage';
@@ -56,8 +58,98 @@ import { EmployeeProfilePage } from './pages/employee/EmployeeProfilePage';
 import { EmployeeProfileEditPage } from './pages/employee/EmployeeProfileEditPage';
 import { EmployeeChangePasswordPage } from './pages/employee/EmployeeChangePasswordPage';
 
+const AUTH_KEYS = [
+  'exofo_auth',
+  'exofo_token',
+  'exofo_user_email',
+  'exofo_user_role',
+  'exofo_user_name',
+  'exofo_employee_id',
+  'exofo_employee_code',
+];
+
+const clearAuthStorage = () => {
+  AUTH_KEYS.forEach((k) => localStorage.removeItem(k));
+};
+
+const isTokenLocallyValid = (token: string | null): boolean => {
+  if (!token) return false;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    // Convert base64url to standard base64 with padding (safe for Safari/WebKit)
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const hasValidLocalSession = (): boolean => {
+  const isAuth = localStorage.getItem('exofo_auth') === 'true';
+  const token = localStorage.getItem('exofo_token');
+  if (!isAuth || !isTokenLocallyValid(token)) {
+    clearAuthStorage();
+    return false;
+  }
+  return true;
+};
+
 /**
- * ProtectedRoute – requires valid exofo_auth.
+ * Verifies the stored JWT against the backend once per mount.
+ * If the backend rejects it (401 — expired, revoked, or different JWT_SECRET),
+ * clears stale localStorage and redirects straight to /login.
+ */
+const useVerifySession = (enabled: boolean) => {
+  const navigate = useNavigate();
+  const [checked, setChecked] = useState(!enabled);
+
+  useEffect(() => {
+    if (!enabled) {
+      setChecked(true);
+      return;
+    }
+
+    const token = localStorage.getItem('exofo_token');
+    if (!token) {
+      clearAuthStorage();
+      navigate('/login', { replace: true });
+      return;
+    }
+
+    let cancelled = false;
+    fetch(getApiUrl('/api/auth/me'), {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.status === 401) {
+          clearAuthStorage();
+          navigate('/login', { replace: true });
+          return;
+        }
+        setChecked(true);
+      })
+      .catch(() => {
+        // Keep session if backend is temporarily unreachable; don't crash UI
+        if (!cancelled) setChecked(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, navigate]);
+
+  return checked;
+};
+
+/**
+ * ProtectedRoute – requires valid exofo_auth and unexpired exofo_token.
  * Also enforces role separation:
  *   - admin/superadmin must NOT access /employee/* routes → redirected to /
  *   - employee must NOT access admin routes (/) → redirected to /employee/dashboard
@@ -66,20 +158,23 @@ const ProtectedRoute: React.FC<{
   children: React.ReactNode;
   requiredRole?: 'admin' | 'employee';
 }> = ({ children, requiredRole }) => {
-  const isAuth = localStorage.getItem('exofo_auth') === 'true';
-  if (!isAuth) {
+  const valid = hasValidLocalSession();
+  const checked = useVerifySession(valid);
+
+  if (!valid) {
     return <Navigate to="/login" replace />;
+  }
+  if (!checked) {
+    return null;
   }
 
   const role = localStorage.getItem('exofo_user_role') || '';
 
   if (requiredRole === 'employee') {
-    // Only employees may access these routes
     if (role !== 'employee') {
       return <Navigate to="/" replace />;
     }
   } else if (requiredRole === 'admin') {
-    // Only admins/superadmins may access these routes
     if (role !== 'admin' && role !== 'superadmin') {
       return <Navigate to="/employee/dashboard" replace />;
     }
@@ -89,13 +184,18 @@ const ProtectedRoute: React.FC<{
 };
 
 /**
- * RoleBasedHome – the / route redirects employees to their workspace.
- * Admins/superadmins see the main dashboard.
+ * RoleBasedHome – the / route redirects unauthenticated or stale sessions to /login.
+ * Authenticated employees go to /employee/dashboard; admins/superadmins see the dashboard.
  */
 const RoleBasedHome: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const isAuth = localStorage.getItem('exofo_auth') === 'true';
-  if (!isAuth) {
+  const valid = hasValidLocalSession();
+  const checked = useVerifySession(valid);
+
+  if (!valid) {
     return <Navigate to="/login" replace />;
+  }
+  if (!checked) {
+    return null;
   }
   const role = localStorage.getItem('exofo_user_role') || '';
   if (role === 'employee') {
@@ -183,6 +283,7 @@ export const App: React.FC = () => {
           {/* 7. Project History Pages */}
           <Route path="/project-history" element={<ProtectedRoute requiredRole="admin"><ProjectHistoryPage /></ProtectedRoute>} />
           <Route path="/project-history/:projectId" element={<ProtectedRoute requiredRole="admin"><HistoricalProjectDetailPage /></ProtectedRoute>} />
+          <Route path="/project-trash" element={<ProtectedRoute requiredRole="admin"><ProjectTrashPage /></ProtectedRoute>} />
 
           {/* 8. Admin Profile Pages */}
           <Route path="/profile" element={<ProtectedRoute requiredRole="admin"><ProfilePage /></ProtectedRoute>} />

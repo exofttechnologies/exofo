@@ -173,7 +173,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                       onClick={() => handleNavigate(item.path)}
                       className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all ${
                         isActive
-                          ? 'bg-blue-50 text-blue-700 font-bold'
+                          ? 'bg-blue-50 text-black font-bold'
                           : 'hover:bg-slate-50 text-slate-700'
                       }`}
                     >

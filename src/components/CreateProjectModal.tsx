@@ -106,7 +106,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       >
         <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFF]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-blue-100 text-black flex items-center justify-center">
               <Folder className="w-4 h-4 stroke-[2.5]" />
             </div>
             <div>

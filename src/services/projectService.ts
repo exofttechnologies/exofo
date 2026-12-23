@@ -151,24 +151,110 @@ export const projectService = {
   },
 
   /**
-   * Update an existing project in local mock store
+   * Update an existing project in MongoDB via backend API (and sync local cache)
    */
   async updateProject(projectId: string, updates: Partial<Project>): Promise<Project> {
-    const projects = mockStore.getProjects();
-    const idx = projects.findIndex((p) => matchesProject(p, projectId));
-    if (idx === -1) {
-      throw new Error('Project not found');
+    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}`), {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(updates),
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success || !json.data) {
+      throw new Error(json.message || 'Failed to update project.');
     }
 
-    const updated: Project = {
-      ...projects[idx],
-      ...updates,
-    };
-
-    const next = [...projects];
-    next[idx] = updated;
-    mockStore.saveProjects(next);
+    const updated: Project = json.data;
+    const projects = mockStore.getProjects();
+    const idx = projects.findIndex((p) => matchesProject(p, projectId) || matchesProject(p, updated.id));
+    if (idx !== -1) {
+      const next = [...projects];
+      next[idx] = updated;
+      mockStore.saveProjects(next);
+    }
     return updated;
+  },
+
+  /**
+   * Move a project to Trash (soft delete in MongoDB)
+   */
+  async moveProjectToTrash(projectId: string): Promise<Project> {
+    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}`), {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to move project to trash.');
+    }
+    const projects = mockStore.getProjects();
+    const next = projects.filter((p) => !matchesProject(p, projectId));
+    if (next.length !== projects.length) {
+      mockStore.saveProjects(next);
+    }
+    return json.data;
+  },
+
+  /**
+   * Fetch all deleted (trashed) projects from MongoDB
+   */
+  async getTrashedProjects(): Promise<Project[]> {
+    const res = await fetch(getApiUrl('/api/projects/trash'), {
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to load trash.');
+    }
+    return json.data || [];
+  },
+
+  /**
+   * Restore (retrieve) a trashed project back to active projects in MongoDB
+   */
+  async restoreProject(projectId: string): Promise<Project> {
+    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}/restore`), {
+      method: 'POST',
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to restore project.');
+    }
+    return json.data;
+  },
+
+  /**
+   * Permanently delete a single project from Trash in MongoDB
+   */
+  async permanentlyDeleteProject(projectId: string): Promise<void> {
+    const res = await fetch(getApiUrl(`/api/projects/${encodeURIComponent(projectId)}/permanent`), {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to permanently delete project.');
+    }
+  },
+
+  /**
+   * Permanently clear all projects from Trash in MongoDB
+   */
+  async clearProjectTrash(): Promise<number> {
+    const res = await fetch(getApiUrl('/api/projects/trash/clear'), {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to clear trash.');
+    }
+    return json.deletedCount ?? 0;
   },
 
   /**
@@ -298,9 +384,13 @@ export const projectService = {
     const project = await this.getProjectById(projectId);
     if (!project) throw new Error('Project not found');
 
-    const updated = (project.assignedEmployees || []).filter(
-      (e) => norm(e.id) !== norm(employeeId) && norm(e.email) !== norm(employeeId)
-    );
+    const target = norm(employeeId);
+    const updated = (project.assignedEmployees || []).filter((e: any) => {
+      const matchesId = e.id && norm(e.id) === target;
+      const matchesCode = e.employeeId && norm(e.employeeId) === target;
+      const matchesEmail = e.email && norm(e.email) === target;
+      return !(matchesId || matchesCode || matchesEmail);
+    });
     return this.updateProject(projectId, { assignedEmployees: updated });
   },
 

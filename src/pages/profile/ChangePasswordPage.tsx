@@ -81,7 +81,7 @@ export const ChangePasswordPage: React.FC = () => {
       <header className="space-y-3">
         <button
           onClick={() => navigate('/profile')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Profile</span>
@@ -109,7 +109,7 @@ export const ChangePasswordPage: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-4">
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Lock className="w-4 h-4 text-blue-600" />
+            <Lock className="w-4 h-4 text-black" />
             <span>Security Credentials</span>
           </h2>
 
@@ -188,8 +188,8 @@ export const ChangePasswordPage: React.FC = () => {
           </div>
 
           {/* Security Policy Reminder */}
-          <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-start gap-2.5 text-xs text-blue-900">
-            <ShieldCheck className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-start gap-2.5 text-xs text-black">
+            <ShieldCheck className="w-4 h-4 text-black flex-shrink-0 mt-0.5" />
             <span className="leading-relaxed text-[11px]">
               Strong passwords protect company data and audit compliance logs. Passwords are never stored in plaintext and are protected by SHA-256 salt hashes.
             </span>

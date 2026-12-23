@@ -59,7 +59,7 @@ export const ProjectHistoryPage: React.FC = () => {
       <div className="flex items-center gap-2">
         <button
           onClick={() => navigate('/profile')}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>Profile</span>
@@ -69,7 +69,7 @@ export const ProjectHistoryPage: React.FC = () => {
 
         <button
           onClick={() => navigate('/projects')}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-full bg-white/60 hover:bg-white border border-slate-200/80 shadow-2xs transition-all active:scale-95"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3 py-1.5 rounded-full bg-white/60 hover:bg-white border border-slate-200/80 shadow-2xs transition-all active:scale-95"
         >
           <span>All Active Projects</span>
         </button>
@@ -97,7 +97,7 @@ export const ProjectHistoryPage: React.FC = () => {
           <button
             onClick={() => setIsNotificationsOpen(true)}
             aria-label="Notifications"
-            className="w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all hover:scale-105 active:scale-95"
+            className="w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-black transition-all hover:scale-105 active:scale-95"
           >
             <Bell className="w-4 h-4" />
           </button>
@@ -186,7 +186,7 @@ export const ProjectHistoryPage: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors text-lg mb-1 leading-tight">
+                <h3 className="font-extrabold text-slate-900 group-hover:text-black transition-colors text-lg mb-1 leading-tight">
                   {proj.name}
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">
@@ -215,7 +215,7 @@ export const ProjectHistoryPage: React.FC = () => {
                   <span>Closed: {proj.expectedCompletionDate || 'Recorded'}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1 font-bold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+                <div className="inline-flex items-center gap-1 font-bold text-black group-hover:translate-x-0.5 transition-transform">
                   <span>Audit Record</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>

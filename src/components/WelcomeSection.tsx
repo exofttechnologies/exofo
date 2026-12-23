@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, Search, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
+const HERO_THEME_COLOR = '#2B2D30';
+const DEFAULT_THEME_COLOR = '#F5F8FF';
 
 interface WelcomeSectionProps {
   onOpenNotifications?: () => void;
@@ -13,6 +16,26 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 }) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+
+  // Match mobile browser status bar (time & battery area) to the dark hero card color
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    const previousColor = meta.content;
+    meta.content = HERO_THEME_COLOR;
+
+    return () => {
+      if (meta) {
+        meta.content = previousColor && previousColor !== HERO_THEME_COLOR
+          ? previousColor
+          : DEFAULT_THEME_COLOR;
+      }
+    };
+  }, []);
 
   const userName = localStorage.getItem('exofo_user_name') || 'Administrator';
   const userInitials =
@@ -39,9 +62,28 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
       className="relative -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:mx-0 lg:mt-0 mb-8 sm:mb-10 select-none"
       aria-label="Welcome Header"
     >
+      {/* Mobile status-bar safe-area fill so time & battery sit on hero color even while scrolling */}
+      <div
+        className="fixed top-0 inset-x-0 z-40 pointer-events-none lg:hidden"
+        style={{
+          height: 'env(safe-area-inset-top, 0px)',
+          background: 'linear-gradient(90deg, #2B2D30 0%, #1F2022 100%)',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Top overscroll backdrop for iOS rubber-band pull-down above hero */}
+      <div
+        className="absolute -top-48 inset-x-0 h-48 pointer-events-none lg:hidden"
+        style={{
+          background: 'linear-gradient(90deg, #2B2D30 0%, #1F2022 100%)',
+        }}
+        aria-hidden="true"
+      />
+
       {/* Full-bleed Matte Black Header Container with Flowing Contour Waves */}
       <div
-        className="relative overflow-hidden rounded-b-[32px] lg:rounded-[32px] px-5 pt-7 pb-12 sm:px-7 sm:pt-8 sm:pb-14 text-white border border-white/[0.08]"
+        className="relative overflow-hidden rounded-b-[32px] lg:rounded-[32px] px-5 pt-[calc(env(safe-area-inset-top,0px)+1.75rem)] pb-12 sm:px-7 sm:pt-[calc(env(safe-area-inset-top,0px)+2rem)] sm:pb-14 lg:pt-8 text-white border-0 border-b border-white/[0.08] lg:border"
         style={{
           background:
             'linear-gradient(155deg, #2B2D30 0%, #1C1D1F 55%, #121315 100%)',
@@ -78,14 +120,9 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
         {/* Content Row */}
         <div className="relative z-10 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs sm:text-sm font-medium text-white/65 mb-2">
+            <p className="text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">
               Hey {userName} !
             </p>
-            <h2 className="text-[24px] sm:text-[30px] font-extrabold text-white tracking-tight leading-[1.16]">
-              Let&apos;s find your
-              <br />
-              best project!
-            </h2>
           </div>
 
           {/* Right Avatar & Notification Bell */}

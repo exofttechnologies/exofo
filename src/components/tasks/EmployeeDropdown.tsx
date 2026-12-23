@@ -117,11 +117,11 @@ export const EmployeeDropdown: React.FC<EmployeeDropdownProps> = ({
                 setIsOpen(false);
               }}
               className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
-                !selectedEmployeeId ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50 text-slate-600'
+                !selectedEmployeeId ? 'bg-blue-50 text-black font-bold' : 'hover:bg-slate-50 text-slate-600'
               }`}
             >
               <span className="italic">No employee assigned (Unassigned)</span>
-              {!selectedEmployeeId && <Check className="w-4 h-4 text-blue-600" />}
+              {!selectedEmployeeId && <Check className="w-4 h-4 text-black" />}
             </button>
 
             {filteredEmployees.map((emp) => {
@@ -135,7 +135,7 @@ export const EmployeeDropdown: React.FC<EmployeeDropdownProps> = ({
                     setIsOpen(false);
                   }}
                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
-                    isSelected ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50 text-slate-800'
+                    isSelected ? 'bg-blue-50 text-black font-bold' : 'hover:bg-slate-50 text-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
@@ -150,7 +150,7 @@ export const EmployeeDropdown: React.FC<EmployeeDropdownProps> = ({
                     </div>
                   </div>
 
-                  {isSelected && <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-black flex-shrink-0" />}
                 </button>
               );
             })}

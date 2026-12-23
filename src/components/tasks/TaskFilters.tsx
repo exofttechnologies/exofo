@@ -82,7 +82,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
             onClick={onToggleExpanded}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
               isExpanded || hasActiveSecondaryFilters
-                ? 'bg-blue-50 text-[#1261E8] border-blue-200 shadow-2xs'
+                ? 'bg-blue-50 text-black border-blue-200 shadow-2xs'
                 : 'bg-white/80 text-slate-700 border-slate-200/80 hover:bg-white'
             }`}
           >

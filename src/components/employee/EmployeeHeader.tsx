@@ -42,7 +42,7 @@ export const EmployeeHeader: React.FC<EmployeeHeaderProps> = ({
           <span className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none">
             EXOFO
           </span>
-          <span className="text-[10px] font-bold text-blue-600 tracking-wider uppercase leading-none mt-1">
+          <span className="text-[10px] font-bold text-black tracking-wider uppercase leading-none mt-1">
             Employee Workspace
           </span>
         </div>
@@ -54,7 +54,7 @@ export const EmployeeHeader: React.FC<EmployeeHeaderProps> = ({
         <button
           onClick={onOpenNotifications}
           aria-label="View notifications"
-          className="relative w-10 h-10 rounded-full bg-white/80 hover:bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all hover:scale-105 active:scale-95"
+          className="relative w-10 h-10 rounded-full bg-white/80 hover:bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-black transition-all hover:scale-105 active:scale-95"
         >
           <Bell className="w-4 h-4 stroke-[2]" />
           {unreadCount > 0 && (

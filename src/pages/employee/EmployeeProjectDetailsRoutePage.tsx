@@ -159,7 +159,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/employee/projects')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to My Projects</span>
@@ -208,7 +208,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-xs border border-blue-100">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-black font-bold text-xs border border-blue-100">
                         {project.projectCode}
                       </span>
                       <span className="text-xs font-semibold text-slate-400">•</span>
@@ -236,7 +236,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
                           ? 'bg-amber-50 text-amber-700 border border-amber-200'
                           : project.status === 'Not Started'
                           ? 'bg-slate-100 text-slate-700 border border-slate-200'
-                          : 'bg-[#EBF3FF] text-[#1261E8] border border-[#DCEBFF]'
+                          : 'bg-[#EBF3FF] text-black border border-[#DCEBFF]'
                       }`}
                     >
                       <span
@@ -296,7 +296,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-[15px] font-bold text-slate-900 tracking-tight leading-tight group-hover:text-blue-600 transition-colors truncate">
+                          <h3 className="text-[15px] font-bold text-slate-900 tracking-tight leading-tight group-hover:text-black transition-colors truncate">
                             {card.title}
                           </h3>
                         </div>
@@ -330,7 +330,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
           >
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFF]">
               <div>
-                <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-black uppercase tracking-wider">
                   {project.name}
                 </span>
                 <h3 className="text-lg font-extrabold text-slate-900 capitalize">
@@ -360,7 +360,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
                     <div key={f.id} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="text-xs font-bold text-slate-900">{f.name}</span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-black">
                           {f.status}
                         </span>
                       </div>
@@ -384,7 +384,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
                           <p className="text-[11px] text-slate-500">{m.projectRole || m.designation}</p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-black bg-blue-50 px-2.5 py-0.5 rounded-full">
                         {m.designation}
                       </span>
                     </div>
@@ -401,7 +401,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
                         <span className="text-xs font-bold text-slate-900">
                           0{idx + 1}. {ph.name}
                         </span>
-                        <span className="text-[11px] font-bold text-blue-600">{ph.completionPercentage}%</span>
+                        <span className="text-[11px] font-bold text-black">{ph.completionPercentage}%</span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                         <div
@@ -420,7 +420,7 @@ export const EmployeeProjectDetailsRoutePage: React.FC = () => {
                   project.documents.map((d) => (
                     <div key={d.id} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-blue-50 text-black flex items-center justify-center flex-shrink-0">
                           <FileText className="w-4 h-4" />
                         </div>
                         <div className="truncate">

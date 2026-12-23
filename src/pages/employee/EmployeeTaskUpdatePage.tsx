@@ -195,7 +195,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(`/employee/tasks/${task?.id || taskId}`)}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to Task Details</span>
@@ -232,7 +232,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
           <>
             {/* Page Title directly on dotted background */}
             <section className="mb-7 select-none">
-              <span className="inline-block text-xs font-extrabold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 mb-2">
+              <span className="inline-block text-xs font-extrabold text-black bg-blue-50 px-3 py-1 rounded-full border border-blue-100 mb-2">
                 {task.taskId} {task.projectName ? `• ${task.projectName}` : ''}
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -254,7 +254,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="relative pt-4">
                 <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-                  <TrendingUp className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+                  <TrendingUp className="w-3.5 h-3.5 text-black stroke-[2.2]" />
                   <span className="text-[11px] font-bold text-slate-800">Status & Progress</span>
                 </div>
 
@@ -300,7 +300,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
                       <label htmlFor="progressSlider" className="text-xs font-bold text-slate-700">
                         Progress Percentage
                       </label>
-                      <span className="text-lg font-black text-blue-600">{progress}%</span>
+                      <span className="text-lg font-black text-black">{progress}%</span>
                     </div>
 
                     <input
@@ -375,7 +375,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
                         }}
                         className="w-full p-5 rounded-2xl bg-white/80 border-2 border-dashed border-slate-200 hover:border-blue-400 text-center cursor-pointer transition-all group"
                       >
-                        <Upload className="w-6 h-6 text-slate-300 group-hover:text-blue-500 mx-auto mb-1.5 transition-colors" />
+                        <Upload className="w-6 h-6 text-slate-300 group-hover:text-black mx-auto mb-1.5 transition-colors" />
                         <p className="text-xs font-bold text-slate-600">
                           Click to attach a deliverable or screenshot
                         </p>
@@ -386,7 +386,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
                     ) : (
                       <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-blue-200 shadow-2xs">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 text-[10px] font-extrabold flex items-center justify-center flex-shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-blue-50 text-black text-[10px] font-extrabold flex items-center justify-center flex-shrink-0">
                             {attachment.fileType}
                           </div>
                           <div className="truncate">

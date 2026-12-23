@@ -78,13 +78,13 @@ export const EmployeeAssignmentsPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={() => navigate(`/employees/${employee.employeeId}`)}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Employee Profile</span>
           </button>
 
-          <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">
+          <span className="px-3 py-1 rounded-full bg-blue-50 text-black text-xs font-bold border border-blue-100">
             {employee.employeeId}
           </span>
         </div>
@@ -111,7 +111,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
         </div>
         <div className="glass-surface rounded-[22px] p-4 border border-white/80 shadow-2xs">
           <span className="text-xs font-semibold text-slate-500 block mb-1">In Progress Tasks</span>
-          <span className="text-2xl font-extrabold text-[#1261E8]">
+          <span className="text-2xl font-extrabold text-black">
             {assignedTasks.filter((t) => t.status === 'In Progress').length}
           </span>
         </div>
@@ -129,7 +129,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
       <section className="glass-surface rounded-[28px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-blue-100 text-black flex items-center justify-center">
               <Folder className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div>
@@ -156,7 +156,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-xs border border-blue-100">
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-black font-extrabold text-xs border border-blue-100">
                       {proj.projectCode}
                     </span>
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
@@ -164,13 +164,13 @@ export const EmployeeAssignmentsPage: React.FC = () => {
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : proj.status === 'On Hold'
                         ? 'bg-amber-50 text-amber-700 border-amber-200'
-                        : 'bg-blue-50 text-blue-700 border-blue-200'
+                        : 'bg-blue-50 text-black border-blue-200'
                     }`}>
                       {proj.status}
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors text-base mb-1">
+                  <h3 className="font-extrabold text-slate-900 group-hover:text-black transition-colors text-base mb-1">
                     {proj.name}
                   </h3>
                   <p className="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
@@ -190,7 +190,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs font-bold text-blue-600 pt-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-black pt-1">
                     <span>Manage Project Sections</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -211,7 +211,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
       <section className="glass-surface rounded-[28px] p-4 sm:p-7 border border-white/80 shadow-glass space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-blue-100 text-black flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div>
@@ -238,7 +238,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-[11px] border border-blue-100">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-black font-extrabold text-[11px] border border-blue-100">
                       {t.taskId}
                     </span>
                     <TaskPriorityBadge priority={t.priority} size="sm" />
@@ -249,7 +249,7 @@ export const EmployeeAssignmentsPage: React.FC = () => {
                     )}
                   </div>
 
-                  <h3 className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-sm truncate">
+                  <h3 className="font-bold text-slate-900 group-hover:text-black transition-colors text-sm truncate">
                     {t.taskName}
                   </h3>
                   <p className="text-xs text-slate-500 line-clamp-1">

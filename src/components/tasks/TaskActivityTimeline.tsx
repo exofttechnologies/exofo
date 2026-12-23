@@ -29,16 +29,16 @@ export const TaskActivityTimeline: React.FC<TaskActivityTimelineProps> = ({
   const getActivityIcon = (type: TaskActivity['type']) => {
     switch (type) {
       case 'created':
-        return { icon: PlusCircle, bg: 'bg-blue-50 text-blue-600 border-blue-200' };
+        return { icon: PlusCircle, bg: 'bg-blue-50 text-black border-blue-200' };
       case 'assigned':
       case 'reassigned':
         return { icon: UserCheck, bg: 'bg-purple-50 text-purple-600 border-purple-200' };
       case 'started':
         return { icon: Play, bg: 'bg-amber-50 text-amber-600 border-amber-200' };
       case 'progress_updated':
-        return { icon: TrendingUp, bg: 'bg-sky-50 text-sky-600 border-sky-200' };
+        return { icon: TrendingUp, bg: 'bg-sky-50 text-black border-sky-200' };
       case 'status_changed':
-        return { icon: RefreshCw, bg: 'bg-indigo-50 text-indigo-600 border-indigo-200' };
+        return { icon: RefreshCw, bg: 'bg-indigo-50 text-black border-indigo-200' };
       case 'completed':
         return { icon: CheckCircle2, bg: 'bg-emerald-50 text-emerald-600 border-emerald-200' };
       case 'edited':

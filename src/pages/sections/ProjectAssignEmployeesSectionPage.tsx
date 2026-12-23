@@ -99,7 +99,7 @@ export const ProjectAssignEmployeesSectionPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}/employees`)}
-          className="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Assigned Employees</span>
@@ -117,7 +117,7 @@ export const ProjectAssignEmployeesSectionPage: React.FC = () => {
 
       <div className="mb-6">
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
-          <UserPlus className="w-6 h-6 text-blue-600" />
+          <UserPlus className="w-6 h-6 text-black" />
           <span>Assign Team Members</span>
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -180,7 +180,7 @@ export const ProjectAssignEmployeesSectionPage: React.FC = () => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">{emp.name}</h3>
-                    <p className="text-[11px] text-blue-600 font-semibold truncate">{emp.designation}</p>
+                    <p className="text-[11px] text-black font-semibold truncate">{emp.designation}</p>
                     <p className="text-[10px] text-slate-400 truncate">{emp.department || emp.email}</p>
                   </div>
                 </div>

@@ -22,16 +22,16 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
   const renderProjectIcon = (iconName?: string) => {
     switch (iconName) {
       case 'Monitor':
-        return <Monitor className="w-5 h-5 text-blue-600" />;
+        return <Monitor className="w-5 h-5 text-black" />;
       case 'GraduationCap':
-        return <GraduationCap className="w-5 h-5 text-indigo-600" />;
+        return <GraduationCap className="w-5 h-5 text-black" />;
       case 'Smartphone':
         return <Smartphone className="w-5 h-5 text-violet-600" />;
       case 'Database':
         return <Database className="w-5 h-5 text-slate-700" />;
       case 'Layout':
       default:
-        return <Layout className="w-5 h-5 text-blue-600" />;
+        return <Layout className="w-5 h-5 text-black" />;
     }
   };
 
@@ -43,7 +43,7 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
         <span className="text-[11px] font-bold text-slate-900 tracking-tight">
           Assigned Projects
         </span>
-        <span className="ml-1 text-[10px] font-extrabold text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded-full">
+        <span className="ml-1 text-[10px] font-extrabold text-black bg-blue-50 px-1.5 py-0.2 rounded-full">
           {projects.length}
         </span>
       </div>
@@ -67,7 +67,7 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
 
           <button
             onClick={() => navigate('/employee/projects')}
-            className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50/80 hover:bg-blue-100/80 px-3.5 py-1.5 rounded-full transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-1 text-xs font-bold text-black hover:text-black bg-blue-50/80 hover:bg-blue-100/80 px-3.5 py-1.5 rounded-full transition-all hover:scale-105 active:scale-95"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -101,7 +101,7 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-black transition-colors truncate">
                         {project.name}
                       </h3>
                       <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
@@ -143,7 +143,7 @@ export const EmployeeProjectsCard: React.FC<EmployeeProjectsCardProps> = ({ proj
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : project.status === 'On Hold'
                           ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                          : 'bg-blue-50 text-blue-700 border border-blue-200'
+                          : 'bg-blue-50 text-black border border-blue-200'
                       }`}
                     >
                       <span

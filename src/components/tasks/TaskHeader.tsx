@@ -47,13 +47,13 @@ export const TaskHeader: React.FC<TaskHeaderProps> = ({
           {showBack ? (
             <button
               onClick={() => navigate(backUrl)}
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
               <span>Back</span>
             </button>
           ) : (
-            <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-xs border border-blue-100">
+            <span className="px-3 py-1 rounded-full bg-blue-50 text-black font-bold text-xs border border-blue-100">
               Task Management
             </span>
           )}
@@ -67,7 +67,7 @@ export const TaskHeader: React.FC<TaskHeaderProps> = ({
             type="button"
             onClick={onOpenNotifications}
             aria-label="View notifications"
-            className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all"
+            className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-black hover:scale-105 active:scale-95 transition-all"
           >
             <Bell className="w-4 h-4 stroke-[2]" />
             <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1261E8] ring-2 ring-white" />

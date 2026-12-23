@@ -21,14 +21,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const role = localStorage.getItem('exofo_user_role') || '';
   if (
     location.pathname === '/login' ||
-    location.pathname.startsWith('/employee') ||
+    location.pathname === '/employee' ||
+    location.pathname.startsWith('/employee/') ||
     role === 'employee'
   ) {
     return <>{children}</>;
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F8FF] flex flex-col antialiased relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F8FF] flex flex-col antialiased relative overflow-x-clip">
       {/* ------------------------------------------------------------------
           Ambient Background Curved Ribbons
           ------------------------------------------------------------------ */}
@@ -102,7 +103,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           )}
 
           {/* Page Body */}
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 pb-28 lg:pb-8">
+          <main
+            className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] lg:pb-8 ${
+              location.pathname === '/'
+                ? 'pt-4 sm:pt-6 lg:pt-8'
+                : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] sm:pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] lg:pt-8'
+            }`}
+          >
             {children}
           </main>
         </div>

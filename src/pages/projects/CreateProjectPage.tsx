@@ -128,7 +128,7 @@ export const CreateProjectPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate('/projects')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Projects</span>
@@ -137,7 +137,7 @@ export const CreateProjectPage: React.FC = () => {
 
       <div className="mb-8">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
-          <Folder className="w-7 h-7 text-blue-600" />
+          <Folder className="w-7 h-7 text-black" />
           <span>Create New Project</span>
         </h1>
         <p className="text-xs sm:text-sm font-medium text-slate-500 mt-1">
@@ -156,7 +156,7 @@ export const CreateProjectPage: React.FC = () => {
         {/* Basic Details */}
         <div className="glass-surface rounded-[28px] p-6 sm:p-8 space-y-5 border border-white/80">
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-blue-600" />
+            <Briefcase className="w-5 h-5 text-black" />
             <span>Project Details</span>
           </h2>
 
@@ -243,7 +243,7 @@ export const CreateProjectPage: React.FC = () => {
         {/* Client & Timeline */}
         <div className="glass-surface rounded-[28px] p-6 sm:p-8 space-y-5 border border-white/80">
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Building className="w-5 h-5 text-indigo-600" />
+            <Building className="w-5 h-5 text-black" />
             <span>Client & Timeline</span>
           </h2>
 

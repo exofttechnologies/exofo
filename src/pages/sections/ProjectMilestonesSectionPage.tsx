@@ -95,7 +95,7 @@ export const ProjectMilestonesSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Sections</span>
@@ -128,10 +128,10 @@ export const ProjectMilestonesSectionPage: React.FC = () => {
       <div className="glass-surface rounded-[26px] p-6 mb-6">
         <div className="flex items-center justify-between text-sm font-bold mb-2">
           <span className="text-slate-700 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-blue-600" />
+            <CheckCircle2 className="w-4 h-4 text-black" />
             Milestones Completed ({completedCount} of {milestones.length})
           </span>
-          <span className="text-blue-600 text-base">{progressPercent}%</span>
+          <span className="text-black text-base">{progressPercent}%</span>
         </div>
         <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
           <div
@@ -157,7 +157,7 @@ export const ProjectMilestonesSectionPage: React.FC = () => {
               {m.completed ? (
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
               ) : (
-                <CircleDot className="w-5 h-5 text-slate-300 hover:text-blue-600 flex-shrink-0" />
+                <CircleDot className="w-5 h-5 text-slate-300 hover:text-black flex-shrink-0" />
               )}
             </div>
 

@@ -19,6 +19,7 @@ export const CreatePhasePage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [phaseName, setPhaseName] = useState('');
   const [phaseDesc, setPhaseDesc] = useState('');
@@ -43,25 +44,32 @@ export const CreatePhasePage: React.FC = () => {
       return;
     }
     setNameError(null);
+    setSubmitError(null);
     setIsSubmitting(true);
 
-    const newPhase: ProjectPhase = {
-      id: `phase-${Date.now()}`,
-      name: phaseName.trim(),
-      description: phaseDesc.trim() || 'Phase description and deliverables.',
-      order: project.phases.length + 1,
-      completionPercentage: 0,
-      status: 'Not Started',
-      steps: [],
-    };
+    try {
+      const existingPhases = project.phases || [];
+      const newPhase: ProjectPhase = {
+        id: `phase-${Date.now()}`,
+        name: phaseName.trim(),
+        description: phaseDesc.trim() || 'Phase description and deliverables.',
+        order: existingPhases.length + 1,
+        completionPercentage: 0,
+        status: 'Not Started',
+        steps: [],
+      };
 
-    const updatedPhases = [...project.phases, newPhase];
-    await projectService.updateProject(project.id, { phases: updatedPhases });
+      const updatedPhases = [...existingPhases, newPhase];
+      await projectService.updateProject(project.id, { phases: updatedPhases });
 
-    setSuccessToast(`Phase "${phaseName.trim()}" created successfully!`);
-    setTimeout(() => {
-      navigate(`/projects/${project.id}/phases`);
-    }, 900);
+      setSuccessToast(`Phase "${phaseName.trim()}" created successfully!`);
+      setTimeout(() => {
+        navigate(`/projects/${project.id}/phases`);
+      }, 900);
+    } catch (err: any) {
+      setSubmitError(err.message || 'Failed to create phase. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   if (loading) return <div className="p-8 text-center text-slate-500 font-semibold">Loading project...</div>;
@@ -71,10 +79,10 @@ export const CreatePhasePage: React.FC = () => {
     <div className="w-full pb-28 max-w-2xl mx-auto">
       {/* Success Toast */}
       {successToast && (
-        <div className="fixed top-6 right-6 z-50 animate-fade-in">
-          <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/30 font-bold text-xs sm:text-sm">
+        <div className="fixed top-[calc(env(safe-area-inset-top,0px)+1rem)] inset-x-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-fade-in">
+          <div className="flex items-center gap-3 px-4 sm:px-5 py-3 rounded-2xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/30 font-bold text-xs sm:text-sm">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            <span>{successToast}</span>
+            <span className="break-words min-w-0">{successToast}</span>
           </div>
         </div>
       )}
@@ -83,7 +91,7 @@ export const CreatePhasePage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}/phases`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Phases</span>
@@ -105,11 +113,18 @@ export const CreatePhasePage: React.FC = () => {
         </p>
       </div>
 
+      {submitError && (
+        <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+          <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+          <span>{submitError}</span>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* ── Phase Info Card ── */}
         <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-5">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Workflow className="w-4 h-4 text-blue-600" />
+            <Workflow className="w-4 h-4 text-black" />
             <span>Phase Information</span>
           </h3>
 
@@ -119,8 +134,8 @@ export const CreatePhasePage: React.FC = () => {
               {String(project.phases.length + 1).padStart(2, '0')}
             </div>
             <div>
-              <p className="text-xs font-bold text-blue-700">Phase {project.phases.length + 1}</p>
-              <p className="text-[11px] text-blue-500">Will be added after existing {project.phases.length} phase(s)</p>
+              <p className="text-xs font-bold text-black">Phase {project.phases.length + 1}</p>
+              <p className="text-[11px] text-black">Will be added after existing {project.phases.length} phase(s)</p>
             </div>
           </div>
 

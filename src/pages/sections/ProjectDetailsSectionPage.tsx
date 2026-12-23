@@ -15,6 +15,7 @@ import {
 import { useParams, useNavigate } from 'react-router-dom';
 import { projectService } from '../../services/projectService';
 import { Project } from '../../types';
+import { AppPopupModal } from '../../components/AppPopupModal';
 
 export const ProjectDetailsSectionPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -24,6 +25,7 @@ export const ProjectDetailsSectionPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -47,16 +49,16 @@ export const ProjectDetailsSectionPage: React.FC = () => {
       if (data) {
         setProject(data);
         setFormData({
-          name: data.name,
-          description: data.description,
-          status: data.status,
-          priority: data.priority,
-          startDate: data.startDate,
-          expectedCompletionDate: data.expectedCompletionDate,
-          clientName: data.client.name,
-          clientPhone: data.client.phone,
-          clientEmail: data.client.email,
-          clientAddress: data.client.address,
+          name: data.name || '',
+          description: data.description || '',
+          status: data.status || 'In Progress',
+          priority: data.priority || 'High',
+          startDate: data.startDate || '',
+          expectedCompletionDate: data.expectedCompletionDate || '',
+          clientName: data.client?.name || '',
+          clientPhone: data.client?.phone || '',
+          clientEmail: data.client?.email || '',
+          clientAddress: data.client?.address || '',
         });
       }
       setLoading(false);
@@ -68,6 +70,7 @@ export const ProjectDetailsSectionPage: React.FC = () => {
     e.preventDefault();
     if (!project) return;
     setSaving(true);
+    setSaveError(null);
 
     try {
       const updated = await projectService.updateProject(project.id, {
@@ -78,7 +81,7 @@ export const ProjectDetailsSectionPage: React.FC = () => {
         startDate: formData.startDate,
         expectedCompletionDate: formData.expectedCompletionDate,
         client: {
-          ...project.client,
+          ...(project.client || {}),
           name: formData.clientName,
           phone: formData.clientPhone,
           email: formData.clientEmail,
@@ -88,7 +91,8 @@ export const ProjectDetailsSectionPage: React.FC = () => {
 
       setProject(updated);
       setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to save project details. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -102,7 +106,7 @@ export const ProjectDetailsSectionPage: React.FC = () => {
     return (
       <div className="p-8 text-center">
         <p className="text-slate-600 mb-4">Project not found.</p>
-        <button onClick={() => navigate('/projects')} className="text-blue-600 font-bold">Return</button>
+        <button onClick={() => navigate('/projects')} className="text-black font-bold">Return</button>
       </div>
     );
   }
@@ -113,13 +117,13 @@ export const ProjectDetailsSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Sections</span>
         </button>
 
-        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+        <span className="text-xs font-bold text-black bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
           ID: {project.projectCode}
         </span>
       </div>
@@ -138,10 +142,10 @@ export const ProjectDetailsSectionPage: React.FC = () => {
         </p>
       </div>
 
-      {savedSuccess && (
-        <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-2 animate-fadeIn">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-          <span>Project and client details updated successfully!</span>
+      {saveError && (
+        <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-fadeIn">
+          <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+          <span>{saveError}</span>
         </div>
       )}
 
@@ -238,7 +242,7 @@ export const ProjectDetailsSectionPage: React.FC = () => {
         {/* Card 2: Client Contact Details */}
         <div className="glass-surface rounded-[26px] p-6 space-y-4">
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Building className="w-4 h-4 text-blue-600" />
+            <Building className="w-4 h-4 text-black" />
             <span>Client & Stakeholder Information</span>
           </h3>
 
@@ -305,6 +309,26 @@ export const ProjectDetailsSectionPage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Success Popup Modal */}
+      <AppPopupModal
+        isOpen={savedSuccess}
+        onClose={() => setSavedSuccess(false)}
+        variant="success"
+        illustration="check"
+        title="Changes Saved"
+        description={
+          <>
+            Project and client details for{' '}
+            <span className="font-semibold text-slate-800">{project.name}</span>{' '}
+            have been updated successfully.
+          </>
+        }
+        primaryLabel="Done"
+        onPrimary={() => setSavedSuccess(false)}
+        secondaryLabel="Back to Project"
+        onSecondary={() => navigate(`/projects/${project.id}`)}
+      />
     </div>
   );
 };

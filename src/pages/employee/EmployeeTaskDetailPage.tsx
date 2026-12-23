@@ -106,7 +106,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/employee/tasks')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to My Tasks</span>
@@ -171,7 +171,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
             {/* Page Title directly on dotted background */}
             <section className="select-none">
               <div className="flex items-center gap-2.5 flex-wrap mb-2">
-                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-white/90 text-blue-700 border border-blue-200/80 shadow-2xs">
+                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-white/90 text-black border border-blue-200/80 shadow-2xs">
                   {task.taskId}
                 </span>
                 <TaskStatusBadge status={task.status} size="md" />
@@ -196,7 +196,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                 {/* A. Task Overview Folder Card */}
                 <section className="relative pt-4">
                   <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-                    <FileText className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+                    <FileText className="w-3.5 h-3.5 text-black stroke-[2.2]" />
                     <span className="text-[11px] font-bold text-slate-800">Task Overview</span>
                   </div>
 
@@ -218,7 +218,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                     <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-200/60">
                       <div className="p-3 rounded-2xl bg-white/85 border border-slate-200/70">
                         <p className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                          <Calendar className="w-3.5 h-3.5 text-black" />
                           <span>Start Date</span>
                         </p>
                         <p className="text-xs sm:text-sm font-bold text-slate-900 mt-1">
@@ -278,7 +278,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                             key={idx}
                             className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 font-medium p-3 rounded-2xl bg-white/85 border border-slate-200/70"
                           >
-                            <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-4 h-4 text-black flex-shrink-0 mt-0.5" />
                             <span>{req}</span>
                           </li>
                         ))}
@@ -308,7 +308,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                               className="flex items-center justify-between p-3 rounded-2xl bg-white/85 border border-slate-200/70"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 text-[10px] font-extrabold flex items-center justify-center flex-shrink-0">
+                                <div className="w-8 h-8 rounded-xl bg-blue-50 text-black text-[10px] font-extrabold flex items-center justify-center flex-shrink-0">
                                   {att.fileType}
                                 </div>
                                 <div className="truncate">
@@ -333,7 +333,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                 {/* D. Task Progress Card */}
                 <section className="relative pt-4">
                   <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-                    <TrendingUp className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+                    <TrendingUp className="w-3.5 h-3.5 text-black stroke-[2.2]" />
                     <span className="text-[11px] font-bold text-slate-800">Progress Status</span>
                   </div>
 
@@ -354,7 +354,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
 
                     {task.progressNotes && (
                       <div className="relative z-10 p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 leading-relaxed">
-                        <span className="block text-[10px] font-extrabold text-blue-700 uppercase tracking-wider mb-1">
+                        <span className="block text-[10px] font-extrabold text-black uppercase tracking-wider mb-1">
                           Latest Work Note
                         </span>
                         {task.progressNotes}
@@ -412,7 +412,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                                 navigate(`/employee/projects/${targetProjId}`);
                               }
                             }}
-                            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-black hover:text-black hover:underline"
                           >
                             <span>{relatedProject?.name || task.projectName}</span>
                             <ExternalLink className="w-3 h-3" />
@@ -442,7 +442,7 @@ export const EmployeeTaskDetailPage: React.FC = () => {
             {/* E. Task Activity Timeline Card */}
             <section className="relative pt-4">
               <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-                <History className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+                <History className="w-3.5 h-3.5 text-black stroke-[2.2]" />
                 <span className="text-[11px] font-bold text-slate-800">Activity Timeline</span>
               </div>
 

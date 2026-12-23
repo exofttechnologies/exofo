@@ -9,6 +9,7 @@ import { TaskForm } from '../../components/tasks/TaskForm';
 import { TaskHeader } from '../../components/tasks/TaskHeader';
 import { NotificationsModal } from '../../components/NotificationsModal';
 import { ProfileDrawer } from '../../components/ProfileDrawer';
+import { AppPopupModal } from '../../components/AppPopupModal';
 
 export const EditTaskPage: React.FC = () => {
   const { taskId } = useParams<{ taskId: string }>();
@@ -18,7 +19,8 @@ export const EditTaskPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [updatedTask, setUpdatedTask] = useState<Task | null>(null);
 
   const [employees, setEmployees] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
@@ -53,30 +55,19 @@ export const EditTaskPage: React.FC = () => {
     if (!task) return;
     try {
       setIsSubmitting(true);
-      const updated = await taskService.updateTask(task.taskId, formData);
-      setSuccessToast(`Task "${updated.taskName}" updated successfully!`);
-
-      setTimeout(() => {
-        navigate(`/tasks/${updated.taskId}`);
-      }, 900);
+      setSubmitError(null);
+      const updated = await taskService.updateTask(task.id || task.taskId, formData);
+      setTask(updated);
+      setUpdatedTask(updated);
     } catch (err: any) {
-      alert(`Error updating task: ${err.message || 'Please try again.'}`);
+      setSubmitError(err.message || 'Failed to update task. Please try again.');
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className="w-full pb-32 max-w-4xl mx-auto">
-      {/* Toast Notification */}
-      {successToast && (
-        <div className="fixed top-6 right-6 z-50 animate-fade-in">
-          <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/30 font-bold text-xs sm:text-sm">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            <span>{successToast}</span>
-          </div>
-        </div>
-      )}
-
       {/* Header */}
       <TaskHeader
         title="Edit Task"
@@ -87,6 +78,13 @@ export const EditTaskPage: React.FC = () => {
         onOpenNotifications={() => setIsNotificationsOpen(true)}
         onOpenProfile={() => setIsProfileOpen(true)}
       />
+
+      {submitError && (
+        <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+          <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+          <span>{submitError}</span>
+        </div>
+      )}
 
       {loading ? (
         <div className="glass-surface rounded-[24px] p-8 text-center text-slate-400 font-semibold text-xs sm:text-sm">
@@ -114,6 +112,37 @@ export const EditTaskPage: React.FC = () => {
           cancelUrl={`/tasks/${task.taskId}`}
         />
       ) : null}
+
+      {/* Success Popup Modal */}
+      <AppPopupModal
+        isOpen={Boolean(updatedTask)}
+        onClose={() => {
+          const target = updatedTask?.taskId || taskId;
+          setUpdatedTask(null);
+          navigate(target ? `/tasks/${target}` : '/tasks');
+        }}
+        variant="success"
+        illustration="check"
+        title="Task Updated"
+        description={
+          updatedTask ? (
+            <>
+              Changes to <span className="font-semibold text-slate-800">{updatedTask.taskName}</span> ({updatedTask.taskId}) have been saved to the database.
+            </>
+          ) : null
+        }
+        primaryLabel="View Task"
+        onPrimary={() => {
+          const target = updatedTask?.taskId || taskId;
+          setUpdatedTask(null);
+          navigate(target ? `/tasks/${target}` : '/tasks');
+        }}
+        secondaryLabel="Back to Tasks"
+        onSecondary={() => {
+          setUpdatedTask(null);
+          navigate('/tasks');
+        }}
+      />
 
       {/* Modals */}
       <NotificationsModal

@@ -7,12 +7,10 @@ import { LayeredFolderNavigation } from '../components/LayeredFolderNavigation';
 import { CurrentProjects } from '../components/CurrentProjects';
 import { TaskOverviewCard } from '../components/TaskOverviewCard';
 import { NotificationsModal } from '../components/NotificationsModal';
-import { ProfileDrawer } from '../components/ProfileDrawer';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [recentProjects, setRecentProjects] = useState<Project[]>([]);
 
   useEffect(() => {
@@ -34,7 +32,7 @@ export const DashboardPage: React.FC = () => {
       {/* Top Full-Bleed Matte Black Wave Header Card with Search & Profile */}
       <WelcomeSection
         onOpenNotifications={() => setIsNotificationsOpen(true)}
-        onOpenProfile={() => setIsProfileOpen(true)}
+        onOpenProfile={() => navigate('/profile')}
       />
 
       {/* Responsive Content Stack: Project Card -> Scrolling Task Overview -> Current Projects */}
@@ -63,12 +61,6 @@ export const DashboardPage: React.FC = () => {
       <NotificationsModal
         isOpen={isNotificationsOpen}
         onClose={() => setIsNotificationsOpen(false)}
-      />
-
-      {/* Profile Menu Drawer */}
-      <ProfileDrawer
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
       />
     </div>
   );

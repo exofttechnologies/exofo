@@ -24,7 +24,8 @@ export const BottomNavigation: React.FC = () => {
     if (
       path.startsWith('/profile') ||
       path.startsWith('/employees') ||
-      path.startsWith('/project-history')
+      path.startsWith('/project-history') ||
+      path.startsWith('/project-trash')
     ) {
       return 'profile';
     }
@@ -106,7 +107,7 @@ export const BottomNavigation: React.FC = () => {
   return (
     <nav
       aria-label="Bottom Navigation"
-      className="fixed bottom-4 inset-x-0 mx-auto w-full max-w-[460px] px-5 z-50 pointer-events-none flex items-center justify-between select-none lg:hidden"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] inset-x-0 mx-auto w-full max-w-[460px] px-5 z-50 pointer-events-none flex items-center justify-between select-none lg:hidden"
     >
       {/* Left Floating Liquid Glass Pill (Home & Projects) */}
       <div className="pointer-events-auto">

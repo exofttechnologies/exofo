@@ -87,7 +87,7 @@ export const ProjectInvoicesSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Sections</span>
@@ -125,7 +125,7 @@ export const ProjectInvoicesSectionPage: React.FC = () => {
 
         <div className="glass-surface rounded-[22px] p-4">
           <p className="text-xs font-semibold text-slate-500">Billed to Date</p>
-          <p className="text-xl sm:text-2xl font-black text-blue-600 mt-1">{project.spent || '$29,250'}</p>
+          <p className="text-xl sm:text-2xl font-black text-black mt-1">{project.spent || '$29,250'}</p>
         </div>
 
         <div className="glass-surface rounded-[22px] p-4 col-span-2 sm:col-span-1">
@@ -150,7 +150,7 @@ export const ProjectInvoicesSectionPage: React.FC = () => {
               className="glass-surface stat-card-hover rounded-[24px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/80"
             >
               <div className="flex items-start sm:items-center gap-4">
-                <div className="w-12 h-12 rounded-[16px] bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs border border-blue-100 flex-shrink-0">
+                <div className="w-12 h-12 rounded-[16px] bg-blue-50 text-black flex items-center justify-center font-black text-xs border border-blue-100 flex-shrink-0">
                   <Receipt className="w-6 h-6 stroke-[1.8]" />
                 </div>
 
@@ -163,7 +163,7 @@ export const ProjectInvoicesSectionPage: React.FC = () => {
                       inv.paymentStatus === 'Paid'
                         ? 'bg-emerald-50 text-emerald-600'
                         : inv.paymentStatus === 'Pending'
-                        ? 'bg-blue-50 text-blue-600'
+                        ? 'bg-blue-50 text-black'
                         : 'bg-rose-50 text-rose-600'
                     }`}>
                       {inv.paymentStatus}

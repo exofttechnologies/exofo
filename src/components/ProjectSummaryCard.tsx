@@ -61,7 +61,7 @@ export const ProjectSummaryCard: React.FC<ProjectSummaryCardProps> = ({
           </div>
 
           <div className="min-w-0">
-            <h4 className="text-[15px] font-bold text-slate-900 tracking-tight truncate leading-tight group-hover:text-blue-600 transition-colors">
+            <h4 className="text-[15px] font-bold text-slate-900 tracking-tight truncate leading-tight group-hover:text-black transition-colors">
               {project.name}
             </h4>
             <p className="text-[12.5px] font-medium text-slate-500 truncate mt-0.5">
@@ -72,7 +72,7 @@ export const ProjectSummaryCard: React.FC<ProjectSummaryCardProps> = ({
 
         {/* Right: Status Pill */}
         <div className="flex-shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3FF] border border-[#DCEBFF] text-[12px] font-semibold text-[#1261E8]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3FF] border border-[#DCEBFF] text-[12px] font-semibold text-black">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1261E8]" />
             <span>{project.status}</span>
           </span>

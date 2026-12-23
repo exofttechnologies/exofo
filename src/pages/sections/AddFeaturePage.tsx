@@ -79,7 +79,7 @@ export const AddFeaturePage: React.FC = () => {
   const priorityColors: Record<string, string> = {
     High: 'bg-rose-50 text-rose-700 border-rose-300 ring-2 ring-rose-500/20',
     Medium: 'bg-amber-50 text-amber-700 border-amber-300 ring-2 ring-amber-500/20',
-    Low: 'bg-blue-50 text-blue-700 border-blue-300 ring-2 ring-blue-500/20',
+    Low: 'bg-blue-50 text-black border-blue-300 ring-2 ring-blue-500/20',
   };
 
   if (loading) return <div className="p-8 text-center text-slate-500 font-semibold">Loading project...</div>;
@@ -101,7 +101,7 @@ export const AddFeaturePage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}/features`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Features</span>
@@ -127,7 +127,7 @@ export const AddFeaturePage: React.FC = () => {
         {/* ── 1. Feature Details Card ── */}
         <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-5">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-blue-600" />
+            <Layers className="w-4 h-4 text-black" />
             <span>Feature Details</span>
           </h3>
 
@@ -192,7 +192,7 @@ export const AddFeaturePage: React.FC = () => {
         {/* ── 2. Requirements Card ── */}
         <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-5">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <FileText className="w-4 h-4 text-blue-600" />
+            <FileText className="w-4 h-4 text-black" />
             <span>Requirements & SRS Document</span>
           </h3>
 
@@ -219,9 +219,9 @@ export const AddFeaturePage: React.FC = () => {
               onClick={() => fileInputRef.current?.click()}
               className="w-full px-4 py-5 rounded-2xl bg-white border-2 border-dashed border-slate-200 hover:border-blue-400 text-center cursor-pointer transition-all group"
             >
-              <Upload className="w-6 h-6 text-slate-300 group-hover:text-blue-500 mx-auto mb-2 transition-colors" />
+              <Upload className="w-6 h-6 text-slate-300 group-hover:text-black mx-auto mb-2 transition-colors" />
               {srsFileName ? (
-                <p className="text-xs font-bold text-blue-600">{srsFileName}</p>
+                <p className="text-xs font-bold text-black">{srsFileName}</p>
               ) : (
                 <>
                   <p className="text-xs font-semibold text-slate-500">Click to upload SRS document</p>

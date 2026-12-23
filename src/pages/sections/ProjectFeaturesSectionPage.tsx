@@ -116,7 +116,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Sections</span>
@@ -125,9 +125,9 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 text-xs sm:text-sm font-bold shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-black hover:border-blue-300 text-xs sm:text-sm font-bold shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
-            <Upload className="w-4 h-4 stroke-[2.2] text-blue-600" />
+            <Upload className="w-4 h-4 stroke-[2.2] text-black" />
             <span>Upload SRS</span>
           </button>
 
@@ -159,7 +159,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
       <div className="glass-surface rounded-[26px] p-5 sm:p-6 border border-white/80 shadow-glass mb-7">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-blue-100 text-black flex items-center justify-center">
               <FileCheck2 className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div>
@@ -170,7 +170,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
 
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-black hover:text-black bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full transition-colors"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Upload New SRS</span>
@@ -182,7 +182,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
             onClick={() => fileInputRef.current?.click()}
             className="p-6 rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-white/50 text-center cursor-pointer transition-all group"
           >
-            <Upload className="w-8 h-8 text-slate-300 group-hover:text-blue-500 mx-auto mb-2 transition-colors" />
+            <Upload className="w-8 h-8 text-slate-300 group-hover:text-black mx-auto mb-2 transition-colors" />
             <p className="text-xs font-bold text-slate-700">No SRS Document Uploaded Yet</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Click here to upload the project SRS document (.PDF, .DOCX, .XLSX)</p>
           </div>
@@ -194,7 +194,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
                 className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-blue-200 transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-black flex items-center justify-center font-bold text-xs flex-shrink-0">
                     {doc.fileType || 'PDF'}
                   </div>
                   <div className="truncate">
@@ -210,7 +210,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
                 <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
                   <button
                     onClick={() => alert(`Downloading ${doc.name}...`)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-black hover:bg-blue-50 transition-colors"
                     title="Download SRS"
                   >
                     <Download className="w-4 h-4" />
@@ -259,7 +259,7 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
                     feature.status === 'Completed'
                       ? 'bg-emerald-50 text-emerald-600'
                       : feature.status === 'In Development'
-                      ? 'bg-blue-50 text-blue-600'
+                      ? 'bg-blue-50 text-black'
                       : 'bg-slate-100 text-slate-600'
                   }`}>
                     {feature.status}
@@ -272,14 +272,14 @@ export const ProjectFeaturesSectionPage: React.FC = () => {
                   </span>
 
                   {feature.srsDocName && (
-                    <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <FileText className="w-3 h-3 text-blue-600" />
+                    <span className="text-[11px] font-semibold text-black bg-blue-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <FileText className="w-3 h-3 text-black" />
                       {feature.srsDocName}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-base font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
+                <h3 className="text-base font-bold text-slate-900 tracking-tight group-hover:text-black transition-colors">
                   {feature.name}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">

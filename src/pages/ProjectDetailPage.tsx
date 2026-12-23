@@ -101,7 +101,7 @@ export const ProjectDetailPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate('/projects')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Projects</span>
@@ -110,7 +110,7 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => alert(`Project link copied to clipboard!`)}
-            className="w-9 h-9 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-blue-600 shadow-2xs transition-colors"
+            className="w-9 h-9 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-black shadow-2xs transition-colors"
             title="Share Project"
           >
             <Share2 className="w-4 h-4" />
@@ -127,7 +127,7 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-bold text-blue-600 tracking-wide uppercase">
+                <span className="text-xs font-bold text-black tracking-wide uppercase">
                   {project.category || 'Enterprise Application'}
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
@@ -143,7 +143,7 @@ export const ProjectDetailPage: React.FC = () => {
 
           <span className={`px-4 py-1.5 rounded-full text-xs font-bold ${
             project.status === 'Completed' ? 'bg-emerald-50 text-emerald-600' :
-            project.status === 'In Progress' ? 'bg-blue-50 text-blue-600' :
+            project.status === 'In Progress' ? 'bg-blue-50 text-black' :
             'bg-amber-50 text-amber-600'
           }`}>
             {project.status}
@@ -173,7 +173,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div>
             <span className="text-[11px] font-semibold text-slate-400 block mb-1">TIMELINE</span>
             <p className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+              <Calendar className="w-3.5 h-3.5 text-black" />
               <span>{project.startDate} — {project.expectedCompletionDate}</span>
             </p>
           </div>
@@ -188,7 +188,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div>
             <span className="text-[11px] font-semibold text-slate-400 block mb-1">TEAM SIZE</span>
             <p className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-indigo-600" />
+              <Users className="w-3.5 h-3.5 text-black" />
               <span>{(project.assignedEmployees || []).length} Specialists</span>
             </p>
           </div>
@@ -212,7 +212,7 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
         <button
           onClick={() => navigate(`/projects/${project.id}`)}
-          className="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs hover:bg-blue-50 transition-colors flex-shrink-0"
+          className="px-5 py-2.5 rounded-xl bg-white text-black font-bold text-xs hover:bg-blue-50 transition-colors flex-shrink-0"
         >
           Open Sections Hub
         </button>

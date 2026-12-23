@@ -27,6 +27,7 @@ import { employeeService, EmployeeProfileData } from '../../services/employeeSer
 import { EmployeeHeader } from '../../components/employee/EmployeeHeader';
 import { EmployeeBottomNavigation } from '../../components/employee/EmployeeBottomNavigation';
 import { NotificationsModal } from '../../components/NotificationsModal';
+import { AppPopupModal } from '../../components/AppPopupModal';
 
 export const EmployeeProfilePage: React.FC = () => {
   const navigate = useNavigate();
@@ -87,7 +88,7 @@ export const EmployeeProfilePage: React.FC = () => {
       icon: Layers,
       path: '/employee/projects',
       tabDot: 'bg-blue-600',
-      iconColor: 'text-blue-600',
+      iconColor: 'text-black',
       glow: 'from-blue-500/18 via-blue-400/5 to-transparent',
     },
     {
@@ -251,7 +252,7 @@ export const EmployeeProfilePage: React.FC = () => {
                       <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold mt-1 flex-wrap">
                         <span>{employee.department}</span>
                         <span className="text-slate-300">•</span>
-                        <span className="text-blue-600 font-bold">{employee.employeeId}</span>
+                        <span className="text-black font-bold">{employee.employeeId}</span>
                       </div>
                     </div>
                   </div>
@@ -274,7 +275,7 @@ export const EmployeeProfilePage: React.FC = () => {
               {/* Card A: Personal Information */}
               <div className="relative pt-4 flex flex-col">
                 <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-                  <User className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+                  <User className="w-3.5 h-3.5 text-black stroke-[2.2]" />
                   <span className="text-[11px] font-bold text-slate-800">Personal Info</span>
                 </div>
 
@@ -292,7 +293,7 @@ export const EmployeeProfilePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate('/employee/profile/edit')}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline"
+                        className="text-xs font-bold text-black hover:text-black hover:underline"
                       >
                         Edit
                       </button>
@@ -385,7 +386,7 @@ export const EmployeeProfilePage: React.FC = () => {
                           <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
                           <span>Employee ID</span>
                         </dt>
-                        <dd className="text-xs sm:text-sm font-extrabold text-blue-600 text-right">
+                        <dd className="text-xs sm:text-sm font-extrabold text-black text-right">
                           {employee.employeeId}
                         </dd>
                       </div>
@@ -530,11 +531,11 @@ export const EmployeeProfilePage: React.FC = () => {
                       className="w-full p-3.5 sm:p-4 rounded-2xl bg-white/85 hover:bg-white border border-slate-200/80 hover:border-blue-300 shadow-2xs transition-all flex items-center justify-between gap-3 text-left group"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-black flex items-center justify-center flex-shrink-0">
                           <Key className="w-5 h-5 stroke-[2]" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-black transition-colors">
                             Change Password
                           </p>
                           <p className="text-[11px] text-slate-500 font-medium truncate">
@@ -542,7 +543,7 @@ export const EmployeeProfilePage: React.FC = () => {
                           </p>
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-black group-hover:translate-x-0.5 transition-all flex-shrink-0" />
                     </button>
 
                     {/* Notifications (Opens existing Notifications Modal) */}
@@ -556,7 +557,7 @@ export const EmployeeProfilePage: React.FC = () => {
                           <Bell className="w-5 h-5 stroke-[2]" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-black transition-colors">
                             Notifications
                           </p>
                           <p className="text-[11px] text-slate-500 font-medium truncate">
@@ -564,7 +565,7 @@ export const EmployeeProfilePage: React.FC = () => {
                           </p>
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-black group-hover:translate-x-0.5 transition-all flex-shrink-0" />
                     </button>
 
                     {/* Logout */}
@@ -606,60 +607,19 @@ export const EmployeeProfilePage: React.FC = () => {
       />
 
       {/* Logout Confirmation Dialog */}
-      {isLogoutConfirmOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-fade-in"
-          onClick={() => setIsLogoutConfirmOpen(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-[28px] bg-white/95 border border-white shadow-2xl p-6 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="logout-dialog-title"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center flex-shrink-0">
-                <LogOut className="w-5 h-5" />
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsLogoutConfirmOpen(false)}
-                aria-label="Close confirmation"
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div>
-              <h3 id="logout-dialog-title" className="text-lg font-extrabold text-slate-900">
-                Sign out of Exofo?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1 leading-relaxed">
-                You will be signed out of your employee workspace and returned to the login screen.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setIsLogoutConfirmOpen(false)}
-                className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmLogout}
-                className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all active:scale-95"
-              >
-                Confirm Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AppPopupModal
+        isOpen={isLogoutConfirmOpen}
+        onClose={() => setIsLogoutConfirmOpen(false)}
+        variant="warning"
+        illustration="logout"
+        title="Sign out of Exofo?"
+        ariaLabelledBy="logout-dialog-title"
+        description="You will be signed out of your employee workspace and returned to the login screen."
+        primaryLabel="Confirm Logout"
+        onPrimary={handleConfirmLogout}
+        secondaryLabel="Cancel"
+        onSecondary={() => setIsLogoutConfirmOpen(false)}
+      />
     </div>
   );
 };

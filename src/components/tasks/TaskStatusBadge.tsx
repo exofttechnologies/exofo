@@ -16,7 +16,7 @@ export const TaskStatusBadge: React.FC<TaskStatusBadgeProps> = ({ status, size =
         };
       case 'In Progress':
         return {
-          bg: 'bg-[#EBF3FF] text-[#1261E8] border-[#DCEBFF]',
+          bg: 'bg-[#EBF3FF] text-black border-[#DCEBFF]',
           dot: 'bg-[#1261E8]',
         };
       case 'Pending':

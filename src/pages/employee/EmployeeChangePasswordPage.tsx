@@ -139,7 +139,7 @@ export const EmployeeChangePasswordPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/employee/profile')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to My Profile</span>
@@ -168,7 +168,7 @@ export const EmployeeChangePasswordPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="relative pt-4">
             <div className="absolute top-0 left-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-[14px] bg-white/85 border border-b-0 border-white/95 shadow-2xs">
-              <Key className="w-3.5 h-3.5 text-blue-600 stroke-[2.2]" />
+              <Key className="w-3.5 h-3.5 text-black stroke-[2.2]" />
               <span className="text-[11px] font-bold text-slate-800">Password Security</span>
             </div>
 
@@ -267,8 +267,8 @@ export const EmployeeChangePasswordPage: React.FC = () => {
                 </div>
 
                 {/* Security Policy Reminder */}
-                <div className="p-3.5 rounded-2xl bg-blue-50/75 border border-blue-100 flex items-start gap-2.5 text-xs text-blue-900">
-                  <ShieldCheck className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-2xl bg-blue-50/75 border border-blue-100 flex items-start gap-2.5 text-xs text-black">
+                  <ShieldCheck className="w-4 h-4 text-black flex-shrink-0 mt-0.5" />
                   <span className="leading-relaxed text-[11px] font-medium">
                     Passwords are cryptographically salted and hashed before storage and are never saved or displayed in plain text.
                   </span>

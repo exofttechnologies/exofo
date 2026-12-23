@@ -142,7 +142,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       {/* 1. Basic Info Card */}
       <div className="glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-5">
         <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-          <FileText className="w-4 h-4 text-blue-600" />
+          <FileText className="w-4 h-4 text-black" />
           <span>Task Information</span>
         </h3>
 
@@ -193,7 +193,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       {/* 2. Assignment & Project Association Card */}
       <div className="relative z-20 glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-5">
         <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-          <Layers className="w-4 h-4 text-blue-600" />
+          <Layers className="w-4 h-4 text-black" />
           <span>Assignment & Project</span>
         </h3>
 
@@ -217,7 +217,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       {/* 3. Status, Priority & Timeline Card */}
       <div className="relative z-10 glass-surface rounded-[26px] p-5 sm:p-7 border border-white/80 shadow-glass space-y-5">
         <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-          <Flag className="w-4 h-4 text-blue-600" />
+          <Flag className="w-4 h-4 text-black" />
           <span>Status, Priority & Timeline</span>
         </h3>
 
@@ -242,7 +242,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                           ? 'bg-rose-50 text-rose-700 border-rose-300 shadow-2xs ring-2 ring-rose-500/20'
                           : p === 'Medium'
                           ? 'bg-amber-50 text-amber-700 border-amber-300 shadow-2xs ring-2 ring-amber-500/20'
-                          : 'bg-blue-50 text-blue-700 border-blue-300 shadow-2xs ring-2 ring-blue-500/20'
+                          : 'bg-blue-50 text-black border-blue-300 shadow-2xs ring-2 ring-blue-500/20'
                         : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50'
                     }`}
                   >
@@ -271,7 +271,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                         ? s === 'Completed'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs ring-2 ring-emerald-500/20'
                           : s === 'In Progress'
-                          ? 'bg-blue-50 text-[#1261E8] border-blue-300 shadow-2xs ring-2 ring-blue-500/20'
+                          ? 'bg-blue-50 text-black border-blue-300 shadow-2xs ring-2 ring-blue-500/20'
                           : 'bg-slate-100 text-slate-800 border-slate-300 shadow-2xs ring-2 ring-slate-400/20'
                         : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50'
                     }`}
@@ -289,7 +289,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
           <div className="p-4 rounded-2xl bg-white border border-slate-100 space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <span>Progress Percentage</span>
-              <span className="text-blue-600 text-sm">{progress}%</span>
+              <span className="text-black text-sm">{progress}%</span>
             </div>
             <input
               type="range"

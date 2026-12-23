@@ -40,6 +40,7 @@ export const TaskDetailPage: React.FC = () => {
   // Quick Action States
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isReassigning, setIsReassigning] = useState(false);
 
@@ -84,11 +85,11 @@ export const TaskDetailPage: React.FC = () => {
   const handleStatusChange = async (newStatus: TaskStatus) => {
     if (!task) return;
     try {
-      const updated = await taskService.updateStatus(task.taskId, newStatus);
+      const updated = await taskService.updateStatus(task.id || task.taskId, newStatus);
       setTask(updated);
       showToast(`Status updated to ${newStatus}`);
     } catch (err: any) {
-      alert(`Error updating status: ${err.message}`);
+      setError(err.message || 'Error updating status.');
     }
   };
 
@@ -96,11 +97,11 @@ export const TaskDetailPage: React.FC = () => {
   const handlePriorityChange = async (newPriority: TaskPriority) => {
     if (!task) return;
     try {
-      const updated = await taskService.updateTask(task.taskId, { priority: newPriority });
+      const updated = await taskService.updateTask(task.id || task.taskId, { priority: newPriority });
       setTask(updated);
       showToast(`Priority changed to ${newPriority}`);
     } catch (err: any) {
-      alert(`Error updating priority: ${err.message}`);
+      setError(err.message || 'Error updating priority.');
     }
   };
 
@@ -108,7 +109,7 @@ export const TaskDetailPage: React.FC = () => {
   const handleReassign = async (emp: ProjectEmployee | null) => {
     if (!task) return;
     try {
-      const updated = await taskService.updateTask(task.taskId, {
+      const updated = await taskService.updateTask(task.id || task.taskId, {
         assignedEmployeeId: emp ? emp.id : undefined,
         assignedEmployeeName: emp ? emp.name : '',
         assignedEmployeeAvatar: emp ? emp.initials : '',
@@ -120,7 +121,7 @@ export const TaskDetailPage: React.FC = () => {
       setIsReassigning(false);
       showToast(emp ? `Reassigned to ${emp.name}` : 'Employee assignment removed');
     } catch (err: any) {
-      alert(`Error reassigning: ${err.message}`);
+      setError(err.message || 'Error reassigning employee.');
     }
   };
 
@@ -129,10 +130,12 @@ export const TaskDetailPage: React.FC = () => {
     if (!task) return;
     try {
       setIsDeleting(true);
-      await taskService.deleteTask(task.taskId);
-      navigate('/tasks');
+      setDeleteError(null);
+      await taskService.deleteTask(task.id || task.taskId);
+      setIsDeleteModalOpen(false);
+      navigate('/tasks', { replace: true });
     } catch (err: any) {
-      alert(`Error deleting task: ${err.message}`);
+      setDeleteError(err.message || 'Failed to delete task.');
       setIsDeleting(false);
     }
   };
@@ -179,10 +182,10 @@ export const TaskDetailPage: React.FC = () => {
     <div className="w-full pb-32 space-y-6">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 animate-fade-in">
-          <div className="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-900 text-white shadow-xl font-bold text-xs">
+        <div className="fixed top-[calc(env(safe-area-inset-top,0px)+1rem)] inset-x-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-fade-in">
+          <div className="flex items-center gap-2.5 px-4 sm:px-5 py-3 rounded-2xl bg-slate-900 text-white shadow-xl font-bold text-xs">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-            <span>{toastMessage}</span>
+            <span className="break-words min-w-0">{toastMessage}</span>
           </div>
         </div>
       )}
@@ -194,7 +197,7 @@ export const TaskDetailPage: React.FC = () => {
         <div className="flex items-center justify-between gap-3">
           <button
             onClick={() => navigate('/tasks')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Tasks</span>
@@ -204,7 +207,7 @@ export const TaskDetailPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate(`/tasks/${task.taskId}/edit`)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-2xs hover:border-blue-300 hover:text-blue-600 transition-all active:scale-95"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-2xs hover:border-blue-300 hover:text-black transition-all active:scale-95"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Edit Task</span>
@@ -225,7 +228,7 @@ export const TaskDetailPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-xs border border-blue-100">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-black font-extrabold text-xs border border-blue-100">
                   {task.taskId}
                 </span>
                 <TaskPriorityBadge priority={task.priority} size="sm" />
@@ -257,7 +260,7 @@ export const TaskDetailPage: React.FC = () => {
           {/* B. Task Information Card */}
           <div className="glass-surface rounded-[24px] p-5 sm:p-6 border border-white/80 shadow-glass space-y-4">
             <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-600" />
+              <Layers className="w-4 h-4 text-black" />
               <span>Task Information</span>
             </h2>
 
@@ -305,7 +308,7 @@ export const TaskDetailPage: React.FC = () => {
           {/* E. Task Progress Card */}
           <div className="glass-surface rounded-[24px] p-5 sm:p-6 border border-white/80 shadow-glass space-y-4">
             <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <CheckCircle2 className="w-4 h-4 text-black" />
               <span>Task Progress</span>
             </h2>
 
@@ -329,7 +332,7 @@ export const TaskDetailPage: React.FC = () => {
           {/* F. Activity History (Vertical Timeline) */}
           <div className="glass-surface rounded-[24px] p-5 sm:p-6 border border-white/80 shadow-glass space-y-4">
             <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <History className="w-4 h-4 text-blue-600" />
+              <History className="w-4 h-4 text-black" />
               <span>Activity History</span>
             </h2>
 
@@ -343,13 +346,13 @@ export const TaskDetailPage: React.FC = () => {
           <div className="glass-surface rounded-[24px] p-5 border border-white/80 shadow-glass space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <User className="w-4 h-4 text-blue-600" />
+                <User className="w-4 h-4 text-black" />
                 <span>Assigned Employee</span>
               </h2>
 
               <button
                 onClick={() => setIsReassigning(!isReassigning)}
-                className="text-[11px] font-bold text-blue-600 hover:text-blue-700"
+                className="text-[11px] font-bold text-black hover:text-black"
               >
                 {isReassigning ? 'Cancel' : 'Change'}
               </button>
@@ -406,7 +409,7 @@ export const TaskDetailPage: React.FC = () => {
                 <p className="font-semibold">No employee assigned</p>
                 <button
                   onClick={() => setIsReassigning(true)}
-                  className="mt-2 text-xs font-bold text-blue-600 hover:underline"
+                  className="mt-2 text-xs font-bold text-black hover:underline"
                 >
                   Assign talent now
                 </button>
@@ -417,7 +420,7 @@ export const TaskDetailPage: React.FC = () => {
           {/* D. Related Project Card */}
           <div className="glass-surface rounded-[24px] p-5 border border-white/80 shadow-glass space-y-3">
             <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Folder className="w-4 h-4 text-blue-600" />
+              <Folder className="w-4 h-4 text-black" />
               <span>Related Project</span>
             </h2>
 
@@ -425,7 +428,7 @@ export const TaskDetailPage: React.FC = () => {
               <div className="p-4 rounded-2xl bg-white/90 border border-slate-100 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-100">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-black font-bold text-[10px] border border-blue-100">
                       {task.projectCode || 'PRJ'}
                     </span>
                     <h3 className="text-sm font-bold text-slate-900 mt-1">
@@ -441,7 +444,7 @@ export const TaskDetailPage: React.FC = () => {
                   <div className="pt-2 border-t border-slate-100">
                     <button
                       onClick={() => navigate(`/projects/${projectObj.id}`)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-black text-xs font-bold transition-colors"
                     >
                       <span>View Project Sections</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -540,11 +543,17 @@ export const TaskDetailPage: React.FC = () => {
       {/* Delete Confirmation Modal */}
       <DeleteConfirmationModal
         isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
+        onClose={() => {
+          if (!isDeleting) {
+            setDeleteError(null);
+            setIsDeleteModalOpen(false);
+          }
+        }}
         onConfirm={handleDeleteConfirm}
         taskTitle={task.taskName}
         taskId={task.taskId}
         isDeleting={isDeleting}
+        error={deleteError}
       />
     </div>
   );

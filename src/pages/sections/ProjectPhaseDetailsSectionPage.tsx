@@ -136,7 +136,7 @@ export const ProjectPhaseDetailsSectionPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate(`/projects/${project.id}/phases`)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Back to Project Phases</span>
@@ -155,7 +155,7 @@ export const ProjectPhaseDetailsSectionPage: React.FC = () => {
       <div className="glass-surface rounded-[26px] p-6 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <span className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+            <span className="text-xs font-bold text-black bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
               {project.name}
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
@@ -167,7 +167,7 @@ export const ProjectPhaseDetailsSectionPage: React.FC = () => {
           <span className={`text-xs font-bold px-3.5 py-1.5 rounded-full self-start sm:self-center ${
             phase.status === 'Completed'
               ? 'bg-emerald-50 text-emerald-600'
-              : 'bg-blue-50 text-blue-600'
+              : 'bg-blue-50 text-black'
           }`}>
             {phase.status} ({phase.completionPercentage}%)
           </span>
@@ -207,7 +207,7 @@ export const ProjectPhaseDetailsSectionPage: React.FC = () => {
                 {step.completed ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                 ) : (
-                  <CircleDot className="w-5 h-5 text-slate-300 hover:text-blue-600 flex-shrink-0" />
+                  <CircleDot className="w-5 h-5 text-slate-300 hover:text-black flex-shrink-0" />
                 )}
               </div>
 
@@ -219,7 +219,7 @@ export const ProjectPhaseDetailsSectionPage: React.FC = () => {
                     {step.title}
                   </h4>
                   <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                    step.completed ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'
+                    step.completed ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-black'
                   }`}>
                     {step.status}
                   </span>
@@ -228,7 +228,7 @@ export const ProjectPhaseDetailsSectionPage: React.FC = () => {
                 <div className="flex items-center gap-3 text-xs text-slate-400 mt-2">
                   {step.assignedTo && (
                     <span className="flex items-center gap-1 font-semibold text-slate-600">
-                      <User className="w-3.5 h-3.5 text-blue-500" />
+                      <User className="w-3.5 h-3.5 text-black" />
                       {step.assignedTo}
                     </span>
                   )}

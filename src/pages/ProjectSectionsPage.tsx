@@ -12,7 +12,9 @@ import {
   Receipt, 
   ListChecks, 
   ArrowRight,
-  AlertCircle
+  AlertCircle,
+  Trash2,
+  AlertTriangle
 } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { projectService } from '../services/projectService';
@@ -21,6 +23,7 @@ import { Project, Task } from '../types';
 import { DualCardTaskIcon } from '../components/tasks/DualCardTaskIcon';
 import { NotificationsModal } from '../components/NotificationsModal';
 import { ProfileDrawer } from '../components/ProfileDrawer';
+import { AppPopupModal } from '../components/AppPopupModal';
 
 export const ProjectSectionsPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -33,6 +36,24 @@ export const ProjectSectionsPage: React.FC = () => {
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleMoveToTrash = async () => {
+    if (!project) return;
+    try {
+      setIsDeleting(true);
+      setDeleteError(null);
+      await projectService.moveProjectToTrash(project.id || project.projectCode);
+      setIsDeleteModalOpen(false);
+      navigate('/projects', { replace: true });
+    } catch (err: any) {
+      setDeleteError(err.message || 'Failed to move project to trash.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -224,7 +245,7 @@ export const ProjectSectionsPage: React.FC = () => {
           {/* Back Arrow to return to Projects */}
           <button
             onClick={() => navigate('/projects')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-black px-3.5 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Projects</span>
@@ -235,7 +256,7 @@ export const ProjectSectionsPage: React.FC = () => {
             <button
               onClick={() => setIsNotificationsOpen(true)}
               aria-label="View notifications"
-              className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all"
+              className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-slate-700 hover:text-black hover:scale-105 active:scale-95 transition-all"
             >
               <Bell className="w-4 h-4 stroke-[2]" />
             </button>
@@ -255,7 +276,7 @@ export const ProjectSectionsPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-xs border border-blue-100">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-black font-bold text-xs border border-blue-100">
                   {project.projectCode}
                 </span>
                 <span className="text-xs font-semibold text-slate-400">•</span>
@@ -268,14 +289,14 @@ export const ProjectSectionsPage: React.FC = () => {
               </h1>
             </div>
 
-            {/* Project Status Badge */}
-            <div className="flex items-center gap-2">
+            {/* Project Status Badge & Delete Button */}
+            <div className="flex flex-wrap items-center gap-2">
               <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-2xs ${
                 project.status === 'Completed'
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                   : project.status === 'On Hold'
                   ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                  : 'bg-[#EBF3FF] text-[#1261E8] border border-[#DCEBFF]'
+                  : 'bg-[#EBF3FF] text-black border border-[#DCEBFF]'
               }`}>
                 <span className={`w-2 h-2 rounded-full ${
                   project.status === 'Completed'
@@ -286,6 +307,18 @@ export const ProjectSectionsPage: React.FC = () => {
                 }`} />
                 <span>{project.status}</span>
               </span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError(null);
+                  setIsDeleteModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition-all active:scale-95 whitespace-nowrap"
+              >
+                <Trash2 className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>Delete Project</span>
+              </button>
             </div>
           </div>
         </div>
@@ -344,7 +377,7 @@ export const ProjectSectionsPage: React.FC = () => {
                 {/* 2 & 3. Title & Short Description */}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-[15px] font-bold text-slate-900 tracking-tight leading-tight group-hover:text-blue-600 transition-colors truncate">
+                    <h3 className="text-[15px] font-bold text-slate-900 tracking-tight leading-tight group-hover:text-black transition-colors truncate">
                       {card.title}
                     </h3>
                   </div>
@@ -362,6 +395,28 @@ export const ProjectSectionsPage: React.FC = () => {
           );
         })}
       </main>
+
+      {/* Move to Trash Confirmation Modal */}
+      <AppPopupModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => !isDeleting && setIsDeleteModalOpen(false)}
+        variant="danger"
+        illustration="trash"
+        title="Move to Trash?"
+        description={
+          <>
+            <span className="font-semibold text-slate-800">{project.name}</span>{' '}
+            ({project.projectCode}) will be removed from active projects and moved directly to Trash. You can retrieve or permanently clear it from{' '}
+            <span className="font-semibold text-slate-700">Admin Profile → Trash</span>.
+          </>
+        }
+        primaryLabel={isDeleting ? 'Moving...' : 'Move to Trash'}
+        onPrimary={handleMoveToTrash}
+        primaryLoading={isDeleting}
+        secondaryLabel="Cancel"
+        onSecondary={() => setIsDeleteModalOpen(false)}
+        error={deleteError}
+      />
 
       {/* Notifications and Profile Drawers */}
       <NotificationsModal

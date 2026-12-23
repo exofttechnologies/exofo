@@ -340,6 +340,27 @@ export const employeeService = {
   },
 
   /**
+   * Permanently delete an employee from MongoDB (and remove from local cache)
+   */
+  async deleteEmployee(idOrEmpId: string): Promise<void> {
+    const res = await fetch(getApiUrl(`/api/employees/${encodeURIComponent(idOrEmpId)}`), {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to delete employee from database.');
+    }
+
+    const employees = mockStore.getEmployees();
+    const filtered = employees.filter((emp) => !matchesEmployee(emp, idOrEmpId));
+    if (filtered.length !== employees.length) {
+      mockStore.saveEmployees(filtered);
+    }
+  },
+
+  /**
    * Verify employee login password against MongoDB backend
    */
   async verifyEmployeeLoginPassword(idOrEmpId: string, plainPassword: string): Promise<boolean> {

@@ -18,7 +18,7 @@ export const EmployeeQuickActionsCard: React.FC = () => {
       description: 'Review deadlines & update progress status',
       icon: CheckSquare,
       path: '/employee/tasks',
-      color: 'text-blue-600 bg-blue-50 border-blue-100',
+      color: 'text-black bg-blue-50 border-blue-100',
     },
     {
       id: 'projects',
@@ -34,7 +34,7 @@ export const EmployeeQuickActionsCard: React.FC = () => {
       description: 'Manage personal details & credentials',
       icon: User,
       path: '/employee/profile',
-      color: 'text-indigo-600 bg-indigo-50 border-indigo-100',
+      color: 'text-black bg-indigo-50 border-indigo-100',
     },
   ];
 
@@ -84,7 +84,7 @@ export const EmployeeQuickActionsCard: React.FC = () => {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-black transition-colors">
                       {action.name}
                     </p>
                     <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">

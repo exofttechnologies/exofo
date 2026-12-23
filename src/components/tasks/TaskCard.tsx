@@ -50,7 +50,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task }) => {
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-xs border border-blue-100">
+            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-black font-extrabold text-xs border border-blue-100">
               {task.taskId}
             </span>
             <TaskPriorityBadge priority={task.priority} size="sm" />
@@ -60,7 +60,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task }) => {
         </div>
 
         {/* Task Name */}
-        <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 mb-1.5">
+        <h3 className="text-base font-bold text-slate-900 group-hover:text-black transition-colors line-clamp-1 mb-1.5">
           {task.taskName}
         </h3>
 
@@ -80,7 +80,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task }) => {
               Independent Task
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md text-[11px] truncate max-w-[160px]">
+            <span className="inline-flex items-center gap-1 font-bold text-black bg-blue-50 px-2 py-0.5 rounded-md text-[11px] truncate max-w-[160px]">
               <Folder className="w-3 h-3 flex-shrink-0" />
               <span className="truncate">{task.projectName}</span>
             </span>
@@ -128,7 +128,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task }) => {
             <TaskProgressBar progress={task.progress} size="sm" />
           </div>
 
-          <div className="w-7 h-7 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:border-blue-200 transition-all flex-shrink-0 shadow-2xs group-hover:translate-x-0.5">
+          <div className="w-7 h-7 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-black group-hover:border-blue-200 transition-all flex-shrink-0 shadow-2xs group-hover:translate-x-0.5">
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </div>

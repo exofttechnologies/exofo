@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, Check, Bell } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
+import { AppPopupModal } from './AppPopupModal';
 
 interface NotificationsModalProps {
   isOpen: boolean;
@@ -20,70 +21,86 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     unread: boolean;
   }> = [];
 
+  if (notifications.length === 0) {
+    return (
+      <AppPopupModal
+        isOpen={isOpen}
+        onClose={onClose}
+        variant="info"
+        illustration="starburst"
+        title="No notifications"
+        description="You're all caught up. Project updates, task assignments, and alerts will appear here when available."
+        primaryLabel="Got it"
+        onPrimary={onClose}
+      />
+    );
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 animate-fadeIn"
+      onClick={onClose}
+    >
       <div
-        className="w-full max-w-md bg-white rounded-[28px] shadow-2xl border border-white/80 overflow-hidden"
+        className="relative w-full max-w-[380px] rounded-[30px] bg-[#FAFAFA] border border-black/[0.06] p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.2)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 flex items-center justify-between border-b border-slate-100 bg-[#F8FAFF]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-              <Bell className="w-4 h-4" />
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">Notifications</h3>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800"
+        <div
+          className="relative h-[132px] rounded-[22px] border border-black/[0.05] overflow-hidden flex items-center justify-center bg-[#FFFFFF]"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(135deg, rgba(9,9,11,0.035) 0px, rgba(9,9,11,0.035) 1px, transparent 1px, transparent 6px)',
+          }}
+        >
+          <svg
+            viewBox="0 0 360 140"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            aria-hidden="true"
           >
-            <X className="w-4 h-4" />
+            <path d="M164 0 C158 64 126 105 68 140" fill="none" stroke="rgba(9,9,11,0.45)" strokeWidth="1.2" />
+            <path d="M196 0 C202 64 234 105 292 140" fill="none" stroke="rgba(9,9,11,0.45)" strokeWidth="1.2" />
+            <path d="M134 0 C122 60 80 90 0 96" fill="none" stroke="rgba(9,9,11,0.14)" strokeWidth="1" />
+            <path d="M226 0 C238 60 280 90 360 96" fill="none" stroke="rgba(9,9,11,0.14)" strokeWidth="1" />
+          </svg>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close notifications"
+            className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-black/[0.08] text-slate-600 hover:text-black flex items-center justify-center shadow-sm"
+          >
+            <X className="w-4 h-4 stroke-[2.2]" />
           </button>
+          <div className="relative z-10 w-14 h-14 rounded-2xl bg-[#09090B] text-white flex items-center justify-center shadow-[0_12px_20px_rgba(0,0,0,0.22)]">
+            <Bell className="w-7 h-7" />
+          </div>
         </div>
 
-        <div className="p-4 space-y-2.5 max-h-[60vh] overflow-y-auto">
-          {notifications.length === 0 ? (
-            <div className="py-10 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                <Bell className="w-6 h-6" />
-              </div>
-              <p className="text-sm font-bold text-slate-700">No notifications</p>
-              <p className="text-xs text-slate-400 mt-1">Updates will appear here when available.</p>
-            </div>
-          ) : (
-            notifications.map((item) => (
+        <div className="px-3 pt-4 pb-2">
+          <h3 className="font-bold text-[#09090B] text-[19px] tracking-tight mb-2.5">Notifications</h3>
+          <div className="space-y-2 max-h-[50vh] overflow-y-auto">
+            {notifications.map((item) => (
               <div
                 key={item.id}
                 className={`p-3.5 rounded-2xl border transition-all ${
                   item.unread
-                    ? 'bg-blue-50/50 border-blue-100/80 shadow-2xs'
-                    : 'bg-white border-slate-100'
+                    ? 'bg-white border-black/10'
+                    : 'bg-white/70 border-slate-100'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-slate-900">{item.title}</h4>
-                  <span className="text-[11px] text-slate-400">{item.time}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold text-[#09090B]">{item.title}</h4>
+                  <span className="text-[11px] text-slate-400 flex-shrink-0">{item.time}</span>
                 </div>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.desc}</p>
+                <p className="text-xs text-[#52525B] mt-1 leading-relaxed">{item.desc}</p>
               </div>
-            ))
-          )}
-        </div>
-
-        <div className="p-4 bg-[#F8FAFF] border-t border-slate-100 flex justify-between items-center">
-          <button
-            onClick={onClose}
-            disabled={notifications.length === 0}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:text-slate-400 disabled:cursor-not-allowed flex items-center gap-1"
-          >
-            <Check className="w-3.5 h-3.5" />
-            Mark all as read
-          </button>
+            ))}
+          </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+            className="w-full mt-4 py-3.5 px-5 rounded-full bg-[#09090B] hover:bg-[#1E1E22] text-white text-sm font-semibold transition-all"
           >
             Close
           </button>

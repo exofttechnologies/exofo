@@ -15,7 +15,7 @@ export const TaskPriorityBadge: React.FC<TaskPriorityBadgeProps> = ({ priority, 
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'Low':
       default:
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-blue-50 text-black border-blue-200';
     }
   };
 

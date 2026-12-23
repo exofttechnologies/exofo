@@ -27,7 +27,7 @@ export const EmployeeTodayTasksCard: React.FC<EmployeeTodayTasksCardProps> = ({ 
         return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'Low':
       default:
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-blue-50 text-black border-blue-200';
     }
   };
 
@@ -39,7 +39,7 @@ export const EmployeeTodayTasksCard: React.FC<EmployeeTodayTasksCardProps> = ({ 
         <span className="text-[11px] font-bold text-slate-900 tracking-tight">
           Today's Schedule
         </span>
-        <span className="ml-1 text-[10px] font-extrabold text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded-full">
+        <span className="ml-1 text-[10px] font-extrabold text-black bg-blue-50 px-1.5 py-0.2 rounded-full">
           {displayTasks.length}
         </span>
       </div>
@@ -62,7 +62,7 @@ export const EmployeeTodayTasksCard: React.FC<EmployeeTodayTasksCardProps> = ({ 
 
           <button
             onClick={() => navigate('/employee/tasks')}
-            className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50/80 hover:bg-blue-100/80 px-3 py-1.5 rounded-full transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-1 text-xs font-bold text-black hover:text-black bg-blue-50/80 hover:bg-blue-100/80 px-3 py-1.5 rounded-full transition-all hover:scale-105 active:scale-95"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -101,7 +101,7 @@ export const EmployeeTodayTasksCard: React.FC<EmployeeTodayTasksCardProps> = ({ 
                         isCompleted
                           ? 'bg-emerald-100 text-emerald-600'
                           : task.status === 'In Progress'
-                          ? 'bg-blue-100 text-blue-600'
+                          ? 'bg-blue-100 text-black'
                           : 'bg-slate-100 text-slate-400'
                       }`}
                       title={`Status: ${task.status}`}
@@ -118,7 +118,7 @@ export const EmployeeTodayTasksCard: React.FC<EmployeeTodayTasksCardProps> = ({ 
                     {/* Task Title & Project Tag */}
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate ${
+                        className={`text-xs sm:text-sm font-bold text-slate-900 group-hover:text-black transition-colors truncate ${
                           isCompleted ? 'line-through text-slate-400' : ''
                         }`}
                       >

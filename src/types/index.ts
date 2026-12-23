@@ -110,6 +110,9 @@ export interface Project {
   teamSize?: number;
   teamMembers?: { name: string; initials: string; role: string }[];
   milestones?: { id: string; title: string; completed: boolean; date: string }[];
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  deletedBy?: string;
 }
 
 export interface StatisticCardData {

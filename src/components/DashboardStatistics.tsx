@@ -107,7 +107,7 @@ export const DashboardStatistics: React.FC<DashboardStatisticsProps> = ({
               <span className="text-[26px] sm:text-[28px] font-extrabold text-slate-900 leading-none">
                 {stat.value}
               </span>
-              <div className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all">
+              <div className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 group-hover:text-black group-hover:translate-x-0.5 transition-all">
                 <ArrowRight className="w-4 h-4 stroke-[2.2]" />
               </div>
             </div>

@@ -167,14 +167,14 @@ export const EmployeeProjectDetailsEditPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(`/employee/projects/${project?.id || projectId}`)}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-black px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200/80 shadow-2xs transition-all hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to Project Sections</span>
           </button>
 
           {project && (
-            <span className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+            <span className="text-xs font-bold text-black bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
               ID: {project.projectCode}
             </span>
           )}
@@ -337,7 +337,7 @@ export const EmployeeProjectDetailsEditPage: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                     <span>Project Progress</span>
-                    <span className="text-blue-600 text-sm">{formData.progress}%</span>
+                    <span className="text-black text-sm">{formData.progress}%</span>
                   </div>
                   <input
                     type="range"
@@ -354,7 +354,7 @@ export const EmployeeProjectDetailsEditPage: React.FC = () => {
               {/* Card 2: Client Contact Details */}
               <div className="glass-surface rounded-[26px] p-6 space-y-4">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Building className="w-4 h-4 text-blue-600" />
+                  <Building className="w-4 h-4 text-black" />
                   <span>Client & Stakeholder Information</span>
                 </h3>
 

@@ -54,7 +54,7 @@ export const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
         <div className="flex items-center gap-2.5 truncate">
           {!isIndependent && selectedProject ? (
             <>
-              <div className="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center flex-shrink-0">
+              <div className="w-6 h-6 rounded-lg bg-blue-50 text-black border border-blue-200 flex items-center justify-center flex-shrink-0">
                 <Folder className="w-3.5 h-3.5" />
               </div>
               <div className="truncate">
@@ -117,7 +117,7 @@ export const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                 setIsOpen(false);
               }}
               className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
-                isIndependent ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50 text-slate-800'
+                isIndependent ? 'bg-blue-50 text-black font-bold' : 'hover:bg-slate-50 text-slate-800'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                   <p className="text-[11px] text-slate-400">Standalone operational task without project dependency</p>
                 </div>
               </div>
-              {isIndependent && <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />}
+              {isIndependent && <Check className="w-4 h-4 text-black flex-shrink-0" />}
             </button>
 
             {/* Running Projects */}
@@ -142,11 +142,11 @@ export const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                     setIsOpen(false);
                   }}
                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
-                    isSelected ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50 text-slate-800'
+                    isSelected ? 'bg-blue-50 text-black font-bold' : 'hover:bg-slate-50 text-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-blue-100 text-black flex items-center justify-center text-xs font-bold flex-shrink-0">
                       <Folder className="w-3.5 h-3.5" />
                     </div>
                     <div className="truncate">
@@ -157,7 +157,7 @@ export const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                     </div>
                   </div>
 
-                  {isSelected && <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-black flex-shrink-0" />}
                 </button>
               );
             })}

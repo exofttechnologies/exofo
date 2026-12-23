@@ -7,8 +7,6 @@ import {
   ChevronRight, 
   Users, 
   UserPlus, 
-  UserCheck, 
-  Edit3, 
   Briefcase, 
   Archive, 
   FolderArchive, 
@@ -20,13 +18,15 @@ import {
   Mail, 
   Phone, 
   Calendar,
-  CheckCircle2
+  CheckCircle2,
+  Trash2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AdminProfile, Employee, Project } from '../types';
 import { adminProfileService } from '../services/adminProfileService';
 import { employeeService } from '../services/employeeService';
 import { projectHistoryService } from '../services/projectHistoryService';
+import { projectService } from '../services/projectService';
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
@@ -34,6 +34,7 @@ export const ProfilePage: React.FC = () => {
   const [profile, setProfile] = useState<AdminProfile | null>(null);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [historicalProjects, setHistoricalProjects] = useState<Project[]>([]);
+  const [trashedCount, setTrashedCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   // Biometrics toggle (matching reference image)
@@ -43,14 +44,16 @@ export const ProfilePage: React.FC = () => {
     async function loadAll() {
       try {
         setLoading(true);
-        const [profData, empData, histData] = await Promise.all([
+        const [profData, empData, histData, trashData] = await Promise.all([
           adminProfileService.getProfile(),
           employeeService.getEmployees(),
           projectHistoryService.getHistoricalProjects(),
+          projectService.getTrashedProjects().catch(() => []),
         ]);
         setProfile(profData);
         setEmployees(empData);
         setHistoricalProjects(histData);
+        setTrashedCount(trashData.length);
       } catch (err) {
         console.error('Failed to load admin profile data:', err);
       } finally {
@@ -90,7 +93,7 @@ export const ProfilePage: React.FC = () => {
             <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 truncate">
               {profile.name}
             </h1>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-100 flex-shrink-0">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-black font-bold text-[10px] border border-blue-100 flex-shrink-0">
               Admin
             </span>
           </div>
@@ -113,30 +116,30 @@ export const ProfilePage: React.FC = () => {
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
             Employee Management
           </span>
-          <span className="text-[11px] font-bold text-blue-600">
+          <span className="text-[11px] font-bold text-black">
             {employees.length} Staff
           </span>
         </div>
 
         <div className="bg-white rounded-[26px] border border-slate-100 shadow-glass overflow-hidden divide-y divide-slate-100">
-          {/* 1. Employee Listing */}
+          {/* 1. Employees */}
           <div
             onClick={() => navigate('/employees')}
             role="button"
             tabIndex={0}
-            className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
+            className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <Users className="w-5 h-5 text-slate-500 stroke-[1.6] flex-shrink-0" />
-              <span className="text-sm font-medium text-slate-800">
-                Employee Listing
+              <span className="text-sm font-medium text-slate-800 truncate">
+                Employees
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-400">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <span className="hidden min-[380px]:inline text-[11px] sm:text-xs font-semibold text-slate-400 whitespace-nowrap">
                 Directory
               </span>
-              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8]" />
+              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8] flex-shrink-0" />
             </div>
           </div>
 
@@ -145,82 +148,40 @@ export const ProfilePage: React.FC = () => {
             onClick={() => navigate('/employees/create')}
             role="button"
             tabIndex={0}
-            className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
+            className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <UserPlus className="w-5 h-5 text-slate-500 stroke-[1.6] flex-shrink-0" />
-              <span className="text-sm font-medium text-slate-800">
+              <span className="text-sm font-medium text-slate-800 truncate">
                 Add Employee
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-blue-600">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <span className="hidden min-[380px]:inline text-[11px] sm:text-xs font-semibold text-black whitespace-nowrap">
                 New Account
               </span>
-              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8]" />
+              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8] flex-shrink-0" />
             </div>
           </div>
 
-          {/* 3. Employee Details */}
-          <div
-            onClick={() => navigate(firstEmployeeId ? `/employees/${firstEmployeeId}` : '/employees')}
-            role="button"
-            tabIndex={0}
-            className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <UserCheck className="w-5 h-5 text-slate-500 stroke-[1.6] flex-shrink-0" />
-              <span className="text-sm font-medium text-slate-800">
-                Employee Details
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-400">
-                Personnel Profile
-              </span>
-              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8]" />
-            </div>
-          </div>
-
-          {/* 4. Edit Employee */}
-          <div
-            onClick={() => navigate(firstEmployeeId ? `/employees/${firstEmployeeId}/edit` : '/employees')}
-            role="button"
-            tabIndex={0}
-            className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <Edit3 className="w-5 h-5 text-slate-500 stroke-[1.6] flex-shrink-0" />
-              <span className="text-sm font-medium text-slate-800">
-                Edit Employee
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-400">
-                Modify Records
-              </span>
-              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8]" />
-            </div>
-          </div>
-
-          {/* 5. Employee Assignments */}
+          {/* 3. Employee Assignments */}
           <div
             onClick={() => navigate(firstEmployeeId ? `/employees/${firstEmployeeId}/assignments` : '/employees')}
             role="button"
             tabIndex={0}
-            className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
+            className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <Briefcase className="w-5 h-5 text-slate-500 stroke-[1.6] flex-shrink-0" />
-              <span className="text-sm font-medium text-slate-800">
+              <span className="text-sm font-medium text-slate-800 truncate">
                 Employee Assignments
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-400">
-                Workload & Tasks
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <span className="hidden min-[380px]:inline text-[11px] sm:text-xs font-semibold text-slate-400 whitespace-nowrap">
+                Workload &amp; Tasks
               </span>
-              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8]" />
+              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8] flex-shrink-0" />
             </div>
           </div>
         </div>
@@ -284,22 +245,43 @@ export const ProfilePage: React.FC = () => {
 
           {/* 8. All Active Company Projects */}
           <div
-            onClick={() => navigate('/projects')}
+            onClick={() => navigate('/projects', { state: { fromProfile: true } })}
             role="button"
             tabIndex={0}
-            className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
+            className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors cursor-pointer select-none"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <Folder className="w-5 h-5 text-slate-500 stroke-[1.6] flex-shrink-0" />
-              <span className="text-sm font-medium text-slate-800">
+              <span className="text-sm font-medium text-slate-800 truncate">
                 All Active Projects
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-blue-600">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <span className="hidden min-[380px]:inline text-[11px] sm:text-xs font-semibold text-black whitespace-nowrap">
                 View All
               </span>
-              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8]" />
+              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8] flex-shrink-0" />
+            </div>
+          </div>
+
+          {/* 9. Trash (Deleted Projects) */}
+          <div
+            onClick={() => navigate('/project-trash')}
+            role="button"
+            tabIndex={0}
+            className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-rose-50/60 active:bg-rose-100/60 transition-colors cursor-pointer select-none"
+          >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <Trash2 className="w-5 h-5 text-rose-500 stroke-[1.6] flex-shrink-0" />
+              <span className="text-sm font-medium text-slate-800 truncate">
+                Trash
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <span className="hidden min-[380px]:inline text-[11px] sm:text-xs font-semibold text-rose-600 whitespace-nowrap">
+                {trashedCount > 0 ? `${trashedCount} Deleted` : 'Empty'}
+              </span>
+              <ChevronRight className="w-5 h-5 text-slate-400 stroke-[1.8] flex-shrink-0" />
             </div>
           </div>
         </div>
