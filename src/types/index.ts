@@ -19,6 +19,7 @@ export interface ProjectFeature {
 
 export interface ProjectEmployee {
   id: string;
+  employeeId?: string;
   name: string;
   initials: string;
   designation: string;
@@ -168,6 +169,7 @@ export interface Task {
   assignedEmployeeDesignation?: string;
   assignedEmployeeEmail?: string;
   assignedEmployeePhone?: string;
+  assignedEmployees?: ProjectEmployee[];
   projectId?: string;
   projectName?: string;
   projectCode?: string;

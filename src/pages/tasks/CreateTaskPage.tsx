@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, ArrowLeft } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { Task } from '../../types';
 import { taskService } from '../../services/taskService';
 import { employeeService } from '../../services/employeeService';
 import { projectService } from '../../services/projectService';
-import { TaskForm } from '../../components/tasks/TaskForm';
+import { TaskForm, TaskFormData } from '../../components/tasks/TaskForm';
 import { NotificationsModal } from '../../components/NotificationsModal';
 import { ProfileDrawer } from '../../components/ProfileDrawer';
 import { TaskHeader } from '../../components/tasks/TaskHeader';
+import { AppPopupModal } from '../../components/AppPopupModal';
 
 export const CreateTaskPage: React.FC = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [createdTask, setCreatedTask] = useState<Task | null>(null);
 
   const [employees, setEmployees] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
@@ -25,44 +28,39 @@ export const CreateTaskPage: React.FC = () => {
     projectService.getAllProjects().then(setProjects).catch(() => {});
   }, []);
 
-  const handleCreateTask = async (formData: any) => {
+  const handleCreateTask = async (formData: TaskFormData) => {
     try {
       setIsSubmitting(true);
+      setSubmitError(null);
       const created = await taskService.createTask(formData);
-      
-      setSuccessToast(`Task "${created.taskName}" (${created.taskId}) created successfully!`);
-
-      setTimeout(() => {
-        navigate('/tasks');
-      }, 900);
+      setCreatedTask(created);
     } catch (err: any) {
-      alert(`Error creating task: ${err.message || 'Please try again.'}`);
+      setSubmitError(err.message || 'Failed to create task. Please try again.');
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className="w-full pb-32 max-w-4xl mx-auto">
-      {/* Toast Notification */}
-      {successToast && (
-        <div className="fixed top-6 right-6 z-50 animate-fade-in">
-          <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/30 font-bold text-xs sm:text-sm">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            <span>{successToast}</span>
-          </div>
-        </div>
-      )}
-
       {/* Header */}
       <TaskHeader
         title="Create New Task"
-        subtitle="Add a task and assign it to an employee."
+        subtitle="Add a task and assign it to one or more employees."
         showBack={true}
         backUrl="/tasks"
         showSearch={false}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
         onOpenProfile={() => setIsProfileOpen(true)}
       />
+
+      {/* Inline Error Banner */}
+      {submitError && (
+        <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+          <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+          <span>{submitError}</span>
+        </div>
+      )}
 
       {/* Form Container */}
       <TaskForm
@@ -72,6 +70,36 @@ export const CreateTaskPage: React.FC = () => {
         isSubmitting={isSubmitting}
         submitButtonText="Create Task"
         cancelUrl="/tasks"
+      />
+
+      {/* Success Popup Modal */}
+      <AppPopupModal
+        isOpen={Boolean(createdTask)}
+        onClose={() => {
+          setCreatedTask(null);
+          navigate('/tasks');
+        }}
+        variant="success"
+        illustration="check"
+        title="Task Created"
+        description={
+          createdTask ? (
+            <>
+              Task <span className="font-semibold text-slate-800">{createdTask.taskName}</span> ({createdTask.taskId}) has been saved to the database.
+            </>
+          ) : null
+        }
+        primaryLabel="View Task"
+        onPrimary={() => {
+          const target = createdTask?.taskId;
+          setCreatedTask(null);
+          navigate(target ? `/tasks/${target}` : '/tasks');
+        }}
+        secondaryLabel="Back to Tasks"
+        onSecondary={() => {
+          setCreatedTask(null);
+          navigate('/tasks');
+        }}
       />
 
       {/* Modals */}

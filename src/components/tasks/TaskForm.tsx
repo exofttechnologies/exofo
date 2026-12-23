@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Check, 
-  Calendar, 
-  FileText, 
-  AlertCircle, 
-  Layers, 
-  Flag 
+import {
+  Check,
+  Calendar,
+  FileText,
+  AlertCircle,
+  Layers,
+  Flag,
 } from 'lucide-react';
 import { Task, TaskPriority, TaskStatus, ProjectEmployee, Project } from '../../types';
-import { EmployeeDropdown } from './EmployeeDropdown';
+import { EmployeeDropdown, isSameEmployee } from './EmployeeDropdown';
 import { ProjectDropdown } from './ProjectDropdown';
 
-interface TaskFormData {
+export interface TaskFormData {
   taskName: string;
   description: string;
+  assignedEmployees: ProjectEmployee[];
   assignedEmployeeId?: string;
   assignedEmployeeName?: string;
   assignedEmployeeAvatar?: string;
@@ -42,6 +43,63 @@ interface TaskFormProps {
   cancelUrl?: string;
 }
 
+function getInitials(name?: string): string {
+  const parts = String(name || '?').trim().split(/\s+/);
+  return parts.length >= 2
+    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    : parts[0].substring(0, 2).toUpperCase();
+}
+
+export function normalizeTaskAssignee(emp: Partial<ProjectEmployee>): ProjectEmployee {
+  const name = emp.name || '';
+  return {
+    id: emp.id || emp.employeeId || emp.email || name,
+    employeeId: emp.employeeId || '',
+    name,
+    initials: emp.initials || getInitials(name),
+    designation: emp.designation || '',
+    projectRole: emp.projectRole || emp.designation || 'Contributor',
+    email: emp.email || '',
+    phone: emp.phone || '',
+    currentTaskCount: emp.currentTaskCount ?? 0,
+    avatar: emp.avatar,
+  };
+}
+
+function extractInitialAssignees(
+  initialData: Partial<Task> | undefined,
+  employees: ProjectEmployee[]
+): ProjectEmployee[] {
+  if (!initialData) return [];
+
+  if (Array.isArray(initialData.assignedEmployees) && initialData.assignedEmployees.length > 0) {
+    return initialData.assignedEmployees.map((raw) => {
+      const matched = employees.find((e) => isSameEmployee(e, raw));
+      return normalizeTaskAssignee(matched ? { ...raw, ...matched } : raw);
+    });
+  }
+
+  if (
+    initialData.assignedEmployeeId ||
+    initialData.assignedEmployeeEmail ||
+    initialData.assignedEmployeeName
+  ) {
+    const legacyRef: Partial<ProjectEmployee> = {
+      id: initialData.assignedEmployeeId || '',
+      employeeId: initialData.assignedEmployeeId || '',
+      name: initialData.assignedEmployeeName || '',
+      initials: initialData.assignedEmployeeAvatar || getInitials(initialData.assignedEmployeeName),
+      designation: initialData.assignedEmployeeDesignation || '',
+      email: initialData.assignedEmployeeEmail || '',
+      phone: initialData.assignedEmployeePhone || '',
+    };
+    const matched = employees.find((e) => isSameEmployee(e, legacyRef));
+    return [normalizeTaskAssignee(matched || legacyRef)];
+  }
+
+  return [];
+}
+
 export const TaskForm: React.FC<TaskFormProps> = ({
   initialData,
   employees,
@@ -56,19 +114,33 @@ export const TaskForm: React.FC<TaskFormProps> = ({
   // Form State
   const [taskName, setTaskName] = useState(initialData?.taskName || '');
   const [description, setDescription] = useState(initialData?.description || '');
-  const [assignedEmployeeId, setAssignedEmployeeId] = useState<string | undefined>(
-    initialData?.assignedEmployeeId
+  const [selectedEmployees, setSelectedEmployees] = useState<ProjectEmployee[]>(() =>
+    extractInitialAssignees(initialData, employees)
   );
-  const [assignedEmployee, setAssignedEmployee] = useState<ProjectEmployee | null>(
-    employees.find((e) => e.id === initialData?.assignedEmployeeId) || null
-  );
+
+  // Enrich initial placeholder assignees once employees finish loading
+  useEffect(() => {
+    if (employees.length === 0) return;
+    setSelectedEmployees((prev) =>
+      prev.map((sel) => {
+        const matched = employees.find((e) => isSameEmployee(e, sel));
+        return matched ? normalizeTaskAssignee({ ...sel, ...matched }) : sel;
+      })
+    );
+  }, [employees]);
 
   const [projectId, setProjectId] = useState<string | undefined>(
     initialData?.isIndependent ? undefined : initialData?.projectId
   );
   const [selectedProject, setSelectedProject] = useState<Project | null>(
-    projects.find((p) => p.id === initialData?.projectId) || null
+    projects.find((p) => p.id === initialData?.projectId || p.projectCode === initialData?.projectCode) || null
   );
+
+  useEffect(() => {
+    if (!projectId || projects.length === 0) return;
+    const matched = projects.find((p) => p.id === projectId || p.projectCode === projectId);
+    if (matched) setSelectedProject(matched);
+  }, [projects, projectId]);
 
   const [priority, setPriority] = useState<TaskPriority>(initialData?.priority || 'Medium');
   const [status, setStatus] = useState<TaskStatus>(initialData?.status || 'Pending');
@@ -78,11 +150,6 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 
   // Validation
   const [nameError, setNameError] = useState<string | null>(null);
-
-  const handleEmployeeSelect = (emp: ProjectEmployee | null) => {
-    setAssignedEmployee(emp);
-    setAssignedEmployeeId(emp ? emp.id : undefined);
-  };
 
   const handleProjectSelect = (proj: Project | null) => {
     setSelectedProject(proj);
@@ -113,16 +180,19 @@ export const TaskForm: React.FC<TaskFormProps> = ({
     setNameError(null);
 
     const isIndependent = !projectId || projectId === 'independent';
+    const normalizedAssignees = selectedEmployees.map(normalizeTaskAssignee);
+    const primary = normalizedAssignees[0];
 
     const formData: TaskFormData = {
       taskName: taskName.trim(),
       description: description.trim(),
-      assignedEmployeeId: assignedEmployee ? assignedEmployee.id : undefined,
-      assignedEmployeeName: assignedEmployee ? assignedEmployee.name : '',
-      assignedEmployeeAvatar: assignedEmployee ? assignedEmployee.initials : '',
-      assignedEmployeeDesignation: assignedEmployee ? assignedEmployee.designation : '',
-      assignedEmployeeEmail: assignedEmployee ? assignedEmployee.email : '',
-      assignedEmployeePhone: assignedEmployee ? assignedEmployee.phone : '',
+      assignedEmployees: normalizedAssignees,
+      assignedEmployeeId: primary ? (primary.employeeId || primary.id) : '',
+      assignedEmployeeName: primary ? primary.name : '',
+      assignedEmployeeAvatar: primary ? primary.initials : '',
+      assignedEmployeeDesignation: primary ? primary.designation : '',
+      assignedEmployeeEmail: primary ? primary.email : '',
+      assignedEmployeePhone: primary ? primary.phone : '',
       projectId: isIndependent ? undefined : projectId,
       projectName: isIndependent ? undefined : (selectedProject?.name || ''),
       projectCode: isIndependent ? undefined : (selectedProject?.projectCode || ''),
@@ -163,7 +233,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
             className={`w-full px-4 py-3 rounded-2xl bg-white border text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:ring-2 transition-all ${
               nameError
                 ? 'border-rose-400 focus:ring-rose-500/20'
-                : 'border-slate-200/90 focus:border-blue-500 focus:ring-blue-500/20'
+                : 'border-slate-200/90 focus:border-slate-900 focus:ring-slate-900/15'
             }`}
           />
           {nameError && (
@@ -185,7 +255,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Provide short requirements, deliverable specifications, or acceptance criteria..."
-            className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-y"
+            className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 transition-all resize-y"
           />
         </div>
       </div>
@@ -198,11 +268,13 @@ export const TaskForm: React.FC<TaskFormProps> = ({
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Assign Employee (Optional) */}
+          {/* Assign Employees (Multi-select, Optional) */}
           <EmployeeDropdown
+            multiple
             employees={employees}
-            selectedEmployeeId={assignedEmployeeId}
-            onSelect={handleEmployeeSelect}
+            selectedEmployees={selectedEmployees}
+            onChangeMultiple={setSelectedEmployees}
+            label="Assign Employees (Optional — select one or more)"
           />
 
           {/* Select Project (Optional - includes Independent Task) */}
@@ -242,7 +314,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                           ? 'bg-rose-50 text-rose-700 border-rose-300 shadow-2xs ring-2 ring-rose-500/20'
                           : p === 'Medium'
                           ? 'bg-amber-50 text-amber-700 border-amber-300 shadow-2xs ring-2 ring-amber-500/20'
-                          : 'bg-blue-50 text-black border-blue-300 shadow-2xs ring-2 ring-blue-500/20'
+                          : 'bg-slate-100 text-black border-slate-400 shadow-2xs ring-2 ring-slate-900/15'
                         : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50'
                     }`}
                   >
@@ -271,7 +343,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                         ? s === 'Completed'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs ring-2 ring-emerald-500/20'
                           : s === 'In Progress'
-                          ? 'bg-blue-50 text-black border-blue-300 shadow-2xs ring-2 ring-blue-500/20'
+                          ? 'bg-slate-100 text-black border-slate-400 shadow-2xs ring-2 ring-slate-900/15'
                           : 'bg-slate-100 text-slate-800 border-slate-300 shadow-2xs ring-2 ring-slate-400/20'
                         : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50'
                     }`}
@@ -284,7 +356,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
           </div>
         </div>
 
-        {/* Progress Slider (Only if In Progress or Editing) */}
+        {/* Progress Slider (Only if In Progress) */}
         {status === 'In Progress' && (
           <div className="p-4 rounded-2xl bg-white border border-slate-100 space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
@@ -298,7 +370,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               step="5"
               value={progress}
               onChange={(e) => setProgress(Number(e.target.value))}
-              className="w-full accent-[#1261E8] cursor-pointer"
+              className="w-full accent-[#09090B] cursor-pointer"
             />
           </div>
         )}
@@ -306,8 +378,8 @@ export const TaskForm: React.FC<TaskFormProps> = ({
         {/* Date Pickers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
           {/* Start Date */}
-          <div>
-            <label htmlFor="startDateInput" className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+          <div className="min-w-0">
+            <label htmlFor="startDateInput" className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>Start Date (Optional)</span>
             </label>
@@ -316,13 +388,13 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full min-w-0 max-w-full appearance-none [color-scheme:light] px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-base sm:text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 transition-all"
             />
           </div>
 
           {/* Due Date */}
-          <div>
-            <label htmlFor="dueDateInput" className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+          <div className="min-w-0">
+            <label htmlFor="dueDateInput" className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>Due Date (Optional)</span>
             </label>
@@ -331,7 +403,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full min-w-0 max-w-full appearance-none [color-scheme:light] px-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-base sm:text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 transition-all"
             />
           </div>
         </div>
@@ -351,7 +423,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#1261E8] to-[#0645B5] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#09090B] hover:bg-[#1E1E22] active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md transition-all disabled:opacity-50"
         >
           <Check className="w-4 h-4 stroke-[2.5]" />
           <span>{isSubmitting ? 'Saving...' : submitButtonText}</span>
@@ -360,4 +432,3 @@ export const TaskForm: React.FC<TaskFormProps> = ({
     </form>
   );
 };
-

@@ -8,6 +8,7 @@ import {
   Clock, 
   Folder, 
   User, 
+  Users,
   Mail, 
   Phone, 
   ExternalLink, 
@@ -27,7 +28,28 @@ import { TaskPriorityBadge } from '../../components/tasks/TaskPriorityBadge';
 import { TaskProgressBar } from '../../components/tasks/TaskProgressBar';
 import { TaskActivityTimeline } from '../../components/tasks/TaskActivityTimeline';
 import { DeleteConfirmationModal } from '../../components/tasks/DeleteConfirmationModal';
-import { EmployeeDropdown } from '../../components/tasks/EmployeeDropdown';
+import { EmployeeDropdown, isSameEmployee } from '../../components/tasks/EmployeeDropdown';
+import { normalizeTaskAssignee } from '../../components/tasks/TaskForm';
+
+function getTaskAssignees(task: Task): ProjectEmployee[] {
+  if (Array.isArray(task.assignedEmployees) && task.assignedEmployees.length > 0) {
+    return task.assignedEmployees.map(normalizeTaskAssignee);
+  }
+  if (task.assignedEmployeeName) {
+    return [
+      normalizeTaskAssignee({
+        id: task.assignedEmployeeId || '',
+        employeeId: task.assignedEmployeeId || '',
+        name: task.assignedEmployeeName,
+        initials: task.assignedEmployeeAvatar || task.assignedEmployeeName.substring(0, 2).toUpperCase(),
+        designation: task.assignedEmployeeDesignation || '',
+        email: task.assignedEmployeeEmail || '',
+        phone: task.assignedEmployeePhone || '',
+      }),
+    ];
+  }
+  return [];
+}
 
 export const TaskDetailPage: React.FC = () => {
   const { taskId } = useParams<{ taskId: string }>();
@@ -43,6 +65,9 @@ export const TaskDetailPage: React.FC = () => {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isReassigning, setIsReassigning] = useState(false);
+  const [draftAssignees, setDraftAssignees] = useState<ProjectEmployee[]>([]);
+  const [isSavingAssignees, setIsSavingAssignees] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [availableEmployees, setAvailableEmployees] = useState<any[]>([]);
   const [projectObj, setProjectObj] = useState<Project | null>(null);
@@ -85,11 +110,12 @@ export const TaskDetailPage: React.FC = () => {
   const handleStatusChange = async (newStatus: TaskStatus) => {
     if (!task) return;
     try {
+      setActionError(null);
       const updated = await taskService.updateStatus(task.id || task.taskId, newStatus);
       setTask(updated);
       showToast(`Status updated to ${newStatus}`);
     } catch (err: any) {
-      setError(err.message || 'Error updating status.');
+      setActionError(err.message || 'Error updating status.');
     }
   };
 
@@ -97,31 +123,57 @@ export const TaskDetailPage: React.FC = () => {
   const handlePriorityChange = async (newPriority: TaskPriority) => {
     if (!task) return;
     try {
+      setActionError(null);
       const updated = await taskService.updateTask(task.id || task.taskId, { priority: newPriority });
       setTask(updated);
       showToast(`Priority changed to ${newPriority}`);
     } catch (err: any) {
-      setError(err.message || 'Error updating priority.');
+      setActionError(err.message || 'Error updating priority.');
     }
   };
 
-  // Quick Reassign Employee
-  const handleReassign = async (emp: ProjectEmployee | null) => {
+  // Open multi-select reassign editor
+  const startReassigning = () => {
+    if (!task) return;
+    const current = getTaskAssignees(task).map((a) => {
+      const matched = availableEmployees.find((e) => isSameEmployee(e, a));
+      return matched ? normalizeTaskAssignee({ ...a, ...matched }) : a;
+    });
+    setDraftAssignees(current);
+    setActionError(null);
+    setIsReassigning(true);
+  };
+
+  // Save multi-employee assignees
+  const handleSaveAssignees = async () => {
     if (!task) return;
     try {
+      setIsSavingAssignees(true);
+      setActionError(null);
+      const normalized = draftAssignees.map(normalizeTaskAssignee);
+      const primary = normalized[0];
       const updated = await taskService.updateTask(task.id || task.taskId, {
-        assignedEmployeeId: emp ? emp.id : undefined,
-        assignedEmployeeName: emp ? emp.name : '',
-        assignedEmployeeAvatar: emp ? emp.initials : '',
-        assignedEmployeeDesignation: emp ? emp.designation : '',
-        assignedEmployeeEmail: emp ? emp.email : '',
-        assignedEmployeePhone: emp ? emp.phone : '',
+        assignedEmployees: normalized,
+        assignedEmployeeId: primary ? (primary.employeeId || primary.id) : '',
+        assignedEmployeeName: primary ? primary.name : '',
+        assignedEmployeeAvatar: primary ? primary.initials : '',
+        assignedEmployeeDesignation: primary ? primary.designation : '',
+        assignedEmployeeEmail: primary ? primary.email : '',
+        assignedEmployeePhone: primary ? primary.phone : '',
       });
       setTask(updated);
       setIsReassigning(false);
-      showToast(emp ? `Reassigned to ${emp.name}` : 'Employee assignment removed');
+      showToast(
+        normalized.length === 0
+          ? 'All assignees removed'
+          : normalized.length === 1
+          ? `Assigned to ${normalized[0].name}`
+          : `Updated assignees (${normalized.length} employees)`
+      );
     } catch (err: any) {
-      setError(err.message || 'Error reassigning employee.');
+      setActionError(err.message || 'Error updating assignees.');
+    } finally {
+      setIsSavingAssignees(false);
     }
   };
 
@@ -177,6 +229,7 @@ export const TaskDetailPage: React.FC = () => {
   }
 
   const isOverdue = Boolean(task.dueDate && task.status !== 'Completed' && new Date(task.dueDate) < new Date());
+  const assignees = getTaskAssignees(task);
 
   return (
     <div className="w-full pb-32 space-y-6">
@@ -187,6 +240,23 @@ export const TaskDetailPage: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             <span className="break-words min-w-0">{toastMessage}</span>
           </div>
+        </div>
+      )}
+
+      {/* Inline Action Error */}
+      {actionError && (
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+            <span className="break-words">{actionError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="text-rose-500 hover:text-rose-800 text-xs font-bold flex-shrink-0"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -342,76 +412,107 @@ export const TaskDetailPage: React.FC = () => {
 
         {/* Right Column (Cards for Assignee, Project, & Admin Actions) */}
         <div className="space-y-5">
-          {/* C. Assigned Employee Card */}
+          {/* C. Assigned Employees Card */}
           <div className="glass-surface rounded-[24px] p-5 border border-white/80 shadow-glass space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <User className="w-4 h-4 text-black" />
-                <span>Assigned Employee</span>
+                <Users className="w-4 h-4 text-black" />
+                <span>Assigned Employees</span>
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  {assignees.length}
+                </span>
               </h2>
 
               <button
-                onClick={() => setIsReassigning(!isReassigning)}
-                className="text-[11px] font-bold text-black hover:text-black"
+                type="button"
+                onClick={() => (isReassigning ? setIsReassigning(false) : startReassigning())}
+                className="text-[11px] font-bold text-black hover:underline"
               >
                 {isReassigning ? 'Cancel' : 'Change'}
               </button>
             </div>
 
             {isReassigning ? (
-              <div className="p-3 rounded-2xl bg-white border border-slate-200/80 space-y-2">
+              <div className="p-3 rounded-2xl bg-white border border-slate-200/80 space-y-3">
                 <EmployeeDropdown
+                  multiple
                   employees={availableEmployees}
-                  selectedEmployeeId={task.assignedEmployeeId}
-                  onSelect={handleReassign}
-                  label="Select new assignee:"
+                  selectedEmployees={draftAssignees}
+                  onChangeMultiple={setDraftAssignees}
+                  label="Select one or more assignees:"
                 />
-              </div>
-            ) : task.assignedEmployeeName ? (
-              <div className="p-4 rounded-2xl bg-white/90 border border-slate-100 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">
-                    {task.assignedEmployeeAvatar || task.assignedEmployeeName.substring(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {task.assignedEmployeeName}
-                    </h3>
-                    <p className="text-[11px] text-slate-500 font-semibold">
-                      {task.assignedEmployeeDesignation || 'Project Contributor'}
-                    </p>
-                    <span className="text-[10px] text-slate-400 font-mono">
-                      {task.assignedEmployeeId || 'ID: Assigned'}
-                    </span>
-                  </div>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsReassigning(false)}
+                    disabled={isSavingAssignees}
+                    className="px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveAssignees}
+                    disabled={isSavingAssignees}
+                    className="px-4 py-2 rounded-full bg-[#09090B] hover:bg-[#1E1E22] text-white text-xs font-bold transition-colors disabled:opacity-50"
+                  >
+                    {isSavingAssignees ? 'Saving...' : 'Save Assignees'}
+                  </button>
                 </div>
-
-                {(task.assignedEmployeeEmail || task.assignedEmployeePhone) && (
-                  <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
-                    {task.assignedEmployeeEmail && (
-                      <div className="flex items-center gap-2">
-                        <Mail className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="truncate">{task.assignedEmployeeEmail}</span>
+              </div>
+            ) : assignees.length > 0 ? (
+              <div className="space-y-2.5">
+                {assignees.map((emp) => (
+                  <div
+                    key={emp.id || emp.employeeId || emp.email || emp.name}
+                    className="p-3.5 rounded-2xl bg-white/90 border border-slate-100 space-y-2.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-[#09090B] text-white flex items-center justify-center text-xs font-extrabold shadow-sm flex-shrink-0">
+                        {emp.initials || emp.name.substring(0, 2).toUpperCase()}
                       </div>
-                    )}
-                    {task.assignedEmployeePhone && (
-                      <div className="flex items-center gap-2">
-                        <Phone className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{task.assignedEmployeePhone}</span>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 truncate">
+                          {emp.name}
+                        </h3>
+                        <p className="text-[11px] text-slate-500 font-semibold truncate">
+                          {emp.designation || 'Project Contributor'}
+                        </p>
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {emp.employeeId || emp.id || 'Assigned'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {(emp.email || emp.phone) && (
+                      <div className="pt-2 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                        {emp.email && (
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Mail className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                            <span className="truncate">{emp.email}</span>
+                          </div>
+                        )}
+                        {emp.phone && (
+                          <div className="flex items-center gap-2">
+                            <Phone className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                            <span>{emp.phone}</span>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
+                ))}
               </div>
             ) : (
               <div className="p-6 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200 text-center text-xs text-slate-500">
                 <User className="w-6 h-6 mx-auto mb-1 text-slate-400" />
-                <p className="font-semibold">No employee assigned</p>
+                <p className="font-semibold">No employees assigned</p>
                 <button
-                  onClick={() => setIsReassigning(true)}
+                  type="button"
+                  onClick={startReassigning}
                   className="mt-2 text-xs font-bold text-black hover:underline"
                 >
-                  Assign talent now
+                  Assign employees now
                 </button>
               </div>
             )}

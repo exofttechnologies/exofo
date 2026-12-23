@@ -145,16 +145,27 @@ export const TaskOverviewCard: React.FC<TaskOverviewCardProps> = ({
   };
 
   const findAssignee = (task: Task) => {
+    const list =
+      Array.isArray(task.assignedEmployees) && task.assignedEmployees.length > 0
+        ? task.assignedEmployees
+        : [];
+    const primary = list[0];
     const matchedEmp = employees.find(
       (e) =>
-        norm(e.id) === norm(task.assignedEmployeeId) ||
-        norm(e.employeeId) === norm(task.assignedEmployeeId) ||
-        norm(e.email) === norm(task.assignedEmployeeEmail) ||
-        (task.assignedEmployeeName && norm(e.name) === norm(task.assignedEmployeeName))
+        norm(e.id) === norm(primary?.id || task.assignedEmployeeId) ||
+        norm(e.employeeId) === norm(primary?.employeeId || task.assignedEmployeeId) ||
+        norm(e.email) === norm(primary?.email || task.assignedEmployeeEmail) ||
+        ((primary?.name || task.assignedEmployeeName) &&
+          norm(e.name) === norm(primary?.name || task.assignedEmployeeName))
     );
 
-    const name = matchedEmp?.name || task.assignedEmployeeName || 'Unassigned';
-    const initials = matchedEmp?.initials || task.assignedEmployeeAvatar || (name === 'Unassigned' ? '—' : getInitials(name));
+    const baseName = matchedEmp?.name || primary?.name || task.assignedEmployeeName || 'Unassigned';
+    const name = list.length > 1 ? `${baseName} +${list.length - 1}` : baseName;
+    const initials =
+      matchedEmp?.initials ||
+      primary?.initials ||
+      task.assignedEmployeeAvatar ||
+      (baseName === 'Unassigned' ? '—' : getInitials(baseName));
     return { name, initials, avatar: matchedEmp?.avatar };
   };
 

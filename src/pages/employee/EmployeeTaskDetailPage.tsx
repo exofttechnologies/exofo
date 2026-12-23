@@ -393,8 +393,10 @@ export const EmployeeTaskDetailPage: React.FC = () => {
                           <User className="w-3.5 h-3.5 text-slate-400" />
                           <span>Assigned To</span>
                         </span>
-                        <span className="text-xs sm:text-sm font-bold text-slate-900">
-                          {task.assignedEmployeeName || employee?.name}
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 text-right">
+                          {Array.isArray(task.assignedEmployees) && task.assignedEmployees.length > 0
+                            ? task.assignedEmployees.map((a) => a.name).join(', ')
+                            : task.assignedEmployeeName || employee?.name}
                         </span>
                       </div>
 

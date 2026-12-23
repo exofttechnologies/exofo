@@ -545,10 +545,14 @@ export const TasksPage: React.FC = () => {
                       <span className="truncate">
                         {task.projectName || (task.isIndependent ? 'Independent Task' : 'General')}
                       </span>
-                      {task.assignedEmployeeName && (
+                      {((task.assignedEmployees && task.assignedEmployees.length > 0) || task.assignedEmployeeName) && (
                         <>
                           <span>•</span>
-                          <span className="truncate text-slate-700 font-semibold">{task.assignedEmployeeName}</span>
+                          <span className="truncate text-slate-700 font-semibold">
+                            {task.assignedEmployees && task.assignedEmployees.length > 1
+                              ? `${task.assignedEmployees[0].name} +${task.assignedEmployees.length - 1}`
+                              : (task.assignedEmployees?.[0]?.name || task.assignedEmployeeName)}
+                          </span>
                         </>
                       )}
                       {task.dueDate && (

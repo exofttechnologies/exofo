@@ -102,11 +102,24 @@ export function isEmployeeAssignedToProject(emp: Employee, proj: Project): boole
 
 export function isTaskAssignedToEmployee(emp: Employee, task: Task): boolean {
   const empKeys = new Set([norm(emp.id), norm(emp.employeeId), norm(emp.email)].filter(Boolean));
-  return (
+  const empName = norm(emp.name);
+  if (
     empKeys.has(norm(task.assignedEmployeeId)) ||
     empKeys.has(norm(task.assignedEmployeeEmail)) ||
-    (!!task.assignedEmployeeName && norm(task.assignedEmployeeName) === norm(emp.name))
-  );
+    (!!task.assignedEmployeeName && norm(task.assignedEmployeeName) === empName)
+  ) {
+    return true;
+  }
+  if (Array.isArray(task.assignedEmployees)) {
+    return task.assignedEmployees.some(
+      (a) =>
+        empKeys.has(norm(a.id)) ||
+        empKeys.has(norm(a.employeeId)) ||
+        empKeys.has(norm(a.email)) ||
+        (!!a.name && norm(a.name) === empName)
+    );
+  }
+  return false;
 }
 
 export const mockStore = {

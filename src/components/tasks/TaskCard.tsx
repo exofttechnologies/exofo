@@ -87,21 +87,40 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task }) => {
           )}
         </div>
 
-        {/* Assigned Employee */}
-        <div className="flex items-center justify-between text-xs">
+        {/* Assigned Employee(s) */}
+        <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-slate-400">Assignee:</span>
-          {task.assignedEmployeeName ? (
-            <div className="flex items-center gap-1.5">
-              <div className="w-5 h-5 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-[10px] font-bold">
-                {task.assignedEmployeeAvatar || task.assignedEmployeeName.substring(0, 2).toUpperCase()}
+          {(() => {
+            const list =
+              Array.isArray(task.assignedEmployees) && task.assignedEmployees.length > 0
+                ? task.assignedEmployees
+                : task.assignedEmployeeName
+                ? [{ name: task.assignedEmployeeName, initials: task.assignedEmployeeAvatar || task.assignedEmployeeName.substring(0, 2).toUpperCase() }]
+                : [];
+            if (list.length === 0) {
+              return <span className="text-slate-400 italic text-[11px]">Unassigned</span>;
+            }
+            const label =
+              list.length === 1 ? list[0].name : `${list[0].name} +${list.length - 1}`;
+            return (
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex -space-x-1.5 flex-shrink-0">
+                  {list.slice(0, 3).map((emp, idx) => (
+                    <div
+                      key={`${emp.name}-${idx}`}
+                      title={emp.name}
+                      className="w-5 h-5 rounded-full bg-[#09090B] text-white ring-1 ring-white flex items-center justify-center text-[9px] font-bold"
+                    >
+                      {(emp.initials || emp.name.substring(0, 2)).toUpperCase()}
+                    </div>
+                  ))}
+                </div>
+                <span className="font-bold text-slate-800 text-xs truncate">
+                  {label}
+                </span>
               </div>
-              <span className="font-bold text-slate-800 text-xs">
-                {task.assignedEmployeeName}
-              </span>
-            </div>
-          ) : (
-            <span className="text-slate-400 italic text-[11px]">Unassigned</span>
-          )}
+            );
+          })()}
         </div>
 
         {/* Due Date & Overdue Indicator */}

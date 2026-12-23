@@ -2,7 +2,7 @@ import { Employee, Project, Task, TaskActivity, TaskAttachment, TaskStatus } fro
 import { getApiUrl, getAuthHeaders } from '../config/api';
 import { employeeService } from './employeeService';
 import { projectService } from './projectService';
-import { isTaskAssignedToEmployee, matchesEmployee, mockStore, norm } from './mockStore';
+import { mockStore, norm } from './mockStore';
 
 export interface EmployeeTaskFilterParams {
   status?: string;
@@ -41,15 +41,6 @@ export interface EmployeeTaskProgressPayload {
 function matchesTask(task: Task, idOrCode: string): boolean {
   const target = norm(idOrCode);
   return norm(task.id) === target || norm(task.taskId) === target;
-}
-
-function generateNextTaskCode(tasks: Task[]): string {
-  const maxNum = tasks.reduce((max, t) => {
-    const match = (t.taskId || '').match(/(\d+)$/);
-    const num = match ? parseInt(match[1], 10) : 0;
-    return Math.max(max, num);
-  }, 0);
-  return `TSK${String(maxNum + 1).padStart(3, '0')}`;
 }
 
 export const taskService = {
@@ -114,53 +105,48 @@ export const taskService = {
   },
 
   /**
-   * Create task in local mock store
+   * Create task in MongoDB via backend API (and sync local cache)
    */
   async createTask(taskData: Partial<Task>): Promise<Task> {
-    const tasks = mockStore.getTasks();
     const now = new Date().toISOString();
-    const taskId = taskData.taskId || generateNextTaskCode(tasks);
-
-    const newTask: Task = {
-      id: taskData.id || `task-${Date.now()}`,
-      taskId,
-      taskName: taskData.taskName || 'Untitled Task',
-      description: taskData.description || '',
-      requirements: taskData.requirements || [],
-      attachments: taskData.attachments || [],
-      assignedEmployeeId: taskData.assignedEmployeeId,
-      assignedEmployeeName: taskData.assignedEmployeeName,
-      assignedEmployeeAvatar: taskData.assignedEmployeeAvatar,
-      assignedEmployeeDesignation: taskData.assignedEmployeeDesignation,
-      assignedEmployeeEmail: taskData.assignedEmployeeEmail,
-      assignedEmployeePhone: taskData.assignedEmployeePhone,
-      projectId: taskData.projectId,
-      projectName: taskData.projectName,
-      projectCode: taskData.projectCode,
+    const author = taskData.createdBy || localStorage.getItem('exofo_user_name') || 'Admin';
+    const payload = {
+      ...taskData,
       isIndependent: taskData.isIndependent ?? !taskData.projectId,
       priority: taskData.priority || 'Medium',
       status: taskData.status || 'Pending',
       progress: taskData.progress ?? 0,
-      startDate: taskData.startDate,
-      dueDate: taskData.dueDate,
-      createdBy: taskData.createdBy || localStorage.getItem('exofo_user_name') || 'Admin',
-      createdAt: now,
-      updatedAt: now,
-      progressNotes: taskData.progressNotes || '',
+      createdBy: author,
       activityHistory: taskData.activityHistory || [
         {
           id: `act-${Date.now()}`,
-          taskId,
+          taskId: taskData.taskId || '',
           description: 'Task created',
           type: 'created',
-          updatedBy: localStorage.getItem('exofo_user_name') || 'Admin',
+          updatedBy: author,
           timestamp: now,
         },
       ],
     };
 
-    mockStore.saveTasks([newTask, ...tasks]);
-    return newTask;
+    const res = await fetch(getApiUrl('/api/tasks'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success || !json.data) {
+      throw new Error(json.message || 'Failed to create task.');
+    }
+
+    const created: Task = json.data;
+    const tasks = mockStore.getTasks();
+    mockStore.saveTasks([created, ...tasks.filter((t) => !matchesTask(t, created.id))]);
+    return created;
   },
 
   /**
