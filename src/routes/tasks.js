@@ -4,41 +4,82 @@ const Task = require('../models/Task');
 const Employee = require('../models/Employee');
 const { protect, adminOnly } = require('../middleware/auth');
 
-// GET /api/tasks - fetch all tasks or filtered by employee
+// Helper: escape user string for safe RegExp usage
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// GET /api/tasks - fetch all tasks or filtered by employee / project / search
 router.get('/', async (req, res) => {
   try {
     const { assignedEmployeeId, status, priority, search, projectId, projectCode } = req.query;
-    const query = {};
+    const andConditions = [];
 
-    if (assignedEmployeeId) {
-      query.$or = [
-        { assignedEmployeeId: assignedEmployeeId },
-        { assignedEmployeeName: new RegExp(assignedEmployeeId, 'i') },
+    if (assignedEmployeeId && String(assignedEmployeeId).trim()) {
+      const target = String(assignedEmployeeId).trim();
+      const targetRegex = new RegExp(`^${escapeRegex(target)}$`, 'i');
+      // Also look up the employee document so matching works by _id, employeeId, email, or name
+      const empOr = [
+        { employeeId: target.toUpperCase() },
+        { email: target.toLowerCase() },
+        { name: targetRegex },
       ];
+      if (/^[0-9a-fA-F]{24}$/.test(target)) {
+        empOr.push({ _id: target });
+      }
+      const empDoc = await Employee.findOne({ $or: empOr }).select('_id employeeId email name');
+      const matchValues = new Set([target]);
+      if (empDoc) {
+        matchValues.add(empDoc._id.toString());
+        if (empDoc.employeeId) matchValues.add(empDoc.employeeId);
+        if (empDoc.email) matchValues.add(empDoc.email);
+      }
+      const matchArr = Array.from(matchValues);
+      const namePattern = empDoc?.name ? new RegExp(`^${escapeRegex(empDoc.name)}$`, 'i') : targetRegex;
+
+      andConditions.push({
+        $or: [
+          { assignedEmployeeId: { $in: matchArr } },
+          { assignedEmployeeEmail: { $in: matchArr.map((v) => v.toLowerCase()) } },
+          { assignedEmployeeName: namePattern },
+          { 'assignedEmployees.id': { $in: matchArr } },
+          { 'assignedEmployees.employeeId': { $in: matchArr.map((v) => v.toUpperCase()) } },
+          { 'assignedEmployees.email': { $in: matchArr.map((v) => v.toLowerCase()) } },
+          { 'assignedEmployees.name': namePattern },
+        ],
+      });
     }
-    if (projectId) {
-      query.$or = [
-        { projectId: projectId },
-        { projectCode: projectId },
-      ];
+
+    if (projectId && String(projectId).trim()) {
+      const p = String(projectId).trim();
+      andConditions.push({
+        $or: [{ projectId: p }, { projectCode: p }],
+      });
     }
-    if (projectCode) {
-      query.projectCode = projectCode;
+    if (projectCode && String(projectCode).trim()) {
+      andConditions.push({ projectCode: String(projectCode).trim() });
     }
     if (status && status !== 'All') {
-      query.status = status;
+      andConditions.push({ status });
     }
     if (priority && priority !== 'All') {
-      query.priority = priority;
+      andConditions.push({ priority });
     }
     if (search && search.trim()) {
-      query.$or = [
-        { taskName: new RegExp(search.trim(), 'i') },
-        { taskId: new RegExp(search.trim(), 'i') },
-        { description: new RegExp(search.trim(), 'i') },
-      ];
+      const rx = new RegExp(escapeRegex(search.trim()), 'i');
+      andConditions.push({
+        $or: [
+          { taskName: rx },
+          { taskId: rx },
+          { description: rx },
+          { projectName: rx },
+          { assignedEmployeeName: rx },
+          { 'assignedEmployees.name': rx },
+        ],
+      });
     }
 
+    const query = andConditions.length > 0 ? { $and: andConditions } : {};
     const tasks = await Task.find(query).sort({ updatedAt: -1 });
     res.json({ success: true, data: tasks.map(t => t.toClient()) });
   } catch (err) {
@@ -66,15 +107,34 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST /api/tasks - create new task
-router.post('/', async (req, res) => {
+// POST /api/tasks - create new task (admin only)
+router.post('/', protect, adminOnly, async (req, res) => {
   try {
     let taskId = req.body.taskId;
     if (!taskId) {
-      const count = await Task.countDocuments();
-      taskId = `TSK${String(count + 1).padStart(3, '0')}`;
+      // Compute highest existing TSK numeric suffix to avoid collisions after deletions
+      const existing = await Task.find({}, { taskId: 1 }).lean();
+      const maxNum = existing.reduce((max, t) => {
+        const match = String(t.taskId || '').match(/(\d+)$/);
+        const num = match ? parseInt(match[1], 10) : 0;
+        return Math.max(max, num);
+      }, 0);
+      taskId = `TSK${String(maxNum + 1).padStart(3, '0')}`;
     }
-    const task = await Task.create({ ...req.body, taskId });
+
+    const payload = { ...req.body, taskId };
+    // Ensure single legacy fields mirror first item in assignedEmployees array when present
+    if (Array.isArray(payload.assignedEmployees) && payload.assignedEmployees.length > 0) {
+      const first = payload.assignedEmployees[0];
+      payload.assignedEmployeeId = payload.assignedEmployeeId || first.id || first.employeeId || '';
+      payload.assignedEmployeeName = payload.assignedEmployeeName || first.name || '';
+      payload.assignedEmployeeAvatar = payload.assignedEmployeeAvatar || first.initials || '';
+      payload.assignedEmployeeDesignation = payload.assignedEmployeeDesignation || first.designation || '';
+      payload.assignedEmployeeEmail = payload.assignedEmployeeEmail || first.email || '';
+      payload.assignedEmployeePhone = payload.assignedEmployeePhone || first.phone || '';
+    }
+
+    const task = await Task.create(payload);
     res.status(201).json({ success: true, data: task.toClient() });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
@@ -85,12 +145,34 @@ router.post('/', async (req, res) => {
 router.put('/:id', protect, async (req, res) => {
   try {
     const { id } = req.params;
+    const payload = { ...req.body };
+
+    // Keep legacy single-assignee fields synced with assignedEmployees when provided
+    if (Array.isArray(payload.assignedEmployees)) {
+      if (payload.assignedEmployees.length > 0) {
+        const first = payload.assignedEmployees[0];
+        payload.assignedEmployeeId = first.id || first.employeeId || '';
+        payload.assignedEmployeeName = first.name || '';
+        payload.assignedEmployeeAvatar = first.initials || '';
+        payload.assignedEmployeeDesignation = first.designation || '';
+        payload.assignedEmployeeEmail = first.email || '';
+        payload.assignedEmployeePhone = first.phone || '';
+      } else {
+        payload.assignedEmployeeId = '';
+        payload.assignedEmployeeName = '';
+        payload.assignedEmployeeAvatar = '';
+        payload.assignedEmployeeDesignation = '';
+        payload.assignedEmployeeEmail = '';
+        payload.assignedEmployeePhone = '';
+      }
+    }
+
     let task = null;
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      task = await Task.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+      task = await Task.findByIdAndUpdate(id, payload, { new: true, runValidators: true });
     }
     if (!task) {
-      task = await Task.findOneAndUpdate({ taskId: id }, req.body, { new: true, runValidators: true });
+      task = await Task.findOneAndUpdate({ taskId: id }, payload, { new: true, runValidators: true });
     }
     if (!task) {
       return res.status(404).json({ success: false, message: 'Task not found' });

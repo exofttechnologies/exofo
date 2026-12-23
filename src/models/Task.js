@@ -41,6 +41,14 @@ const taskSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    assignedEmployeePhone: {
+      type: String,
+      default: '',
+    },
+    assignedEmployees: {
+      type: Array,
+      default: [],
+    },
     projectId: {
       type: String,
       default: '',
