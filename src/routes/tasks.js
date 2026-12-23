@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Task = require('../models/Task');
 const Employee = require('../models/Employee');
+const { protect, adminOnly } = require('../middleware/auth');
 
 // GET /api/tasks - fetch all tasks or filtered by employee
 router.get('/', async (req, res) => {
@@ -81,7 +82,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/tasks/:id - update task
-router.put('/:id', async (req, res) => {
+router.put('/:id', protect, async (req, res) => {
   try {
     const { id } = req.params;
     let task = null;
@@ -100,8 +101,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/tasks/:id - delete task
-router.delete('/:id', async (req, res) => {
+// DELETE /api/tasks/:id - delete task (admin only)
+router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {
     const { id } = req.params;
     let task = null;

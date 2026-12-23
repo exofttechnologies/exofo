@@ -40,41 +40,73 @@ app.use(
   })
 );
 
-// Body parsers
-app.use(express.json({ limit: '5mb' }));
-app.use(express.urlencoded({ extended: true }));
+// Body parsers (allow up to 15mb for base64 project document uploads)
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
-// Global API rate limiting — 100 req/min per IP (skips /api/auth to avoid double-limiting)
+// Global API rate limiting — 100 req/min per IP (skips POST /api/auth/login so it uses login limiters)
 const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.originalUrl.startsWith('/api/auth'),
+  skip: (req) => {
+    const cleanPath = req.originalUrl.split('?')[0].replace(/\/+$/, '');
+    return req.method === 'POST' && cleanPath === '/api/auth/login';
+  },
   message: { success: false, message: 'Too many requests. Please slow down.' },
 });
 
-// Authentication rate limiting — 10 attempts / 10 min per IP (counts failed attempts)
-const authLimiter = rateLimit({
-  windowMs: 10 * 60 * 1000,
-  max: 10,
+// Login rate limiters — count ONLY failed attempts (successful logins, /me, /logout, and 5xx outages never lock out)
+const authWindowMs = Number(process.env.AUTH_RATE_LIMIT_WINDOW_MS) || 10 * 60 * 1000;
+const authWindowMin = Math.max(1, Math.ceil(authWindowMs / 60000));
+const shouldSkipCount = (req, res) => res.statusCode < 400 || res.statusCode === 429 || res.statusCode >= 500;
+
+// Per IP + account limiter — prevents one user's typos from locking out other users on the same network
+const loginAccountLimiter = rateLimit({
+  windowMs: authWindowMs,
+  max: Number(process.env.AUTH_RATE_LIMIT_MAX) || 15,
   standardHeaders: true,
   legacyHeaders: false,
-  skipFailedRequests: false,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: shouldSkipCount,
+  skip: (req) => req.method === 'OPTIONS',
+  keyGenerator: (req) => {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const rawId = typeof req.body?.loginId === 'string' ? req.body.loginId.trim().toLowerCase() : '';
+    return rawId ? `${ip}:${rawId}` : ip;
+  },
   message: {
     success: false,
-    message: 'Too many login attempts. Please wait 10 minutes before trying again.',
+    message: `Too many failed login attempts for this account. Please wait ${authWindowMin} minutes before trying again.`,
+  },
+});
+
+// Broad per-IP safety net against credential stuffing across many accounts
+const loginIpLimiter = rateLimit({
+  windowMs: authWindowMs,
+  max: Number(process.env.AUTH_IP_RATE_LIMIT_MAX) || 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: shouldSkipCount,
+  skip: (req) => req.method === 'OPTIONS',
+  message: {
+    success: false,
+    message: `Too many failed login attempts from this network. Please wait ${authWindowMin} minutes before trying again.`,
   },
 });
 
 app.use('/api', globalLimiter);
 
 // ── Routes ─────────────────────────────────────────────────────────────────────
-app.use('/api/auth', authLimiter, require('./routes/auth'));
+app.post('/api/auth/login', loginIpLimiter, loginAccountLimiter);
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/employees', require('./routes/employees'));
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/projects', require('./routes/projects'));
 app.use('/api/profile', require('./routes/profile'));
+app.use('/api/todos', require('./routes/todos'));
 
 // Health check
 app.get('/api/health', (req, res) => {

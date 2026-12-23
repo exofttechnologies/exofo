@@ -1,12 +1,27 @@
 const express = require('express');
 const router = express.Router();
 const Project = require('../models/Project');
+const { protect, adminOnly } = require('../middleware/auth');
 
-// GET /api/projects - list all projects (supports optional history query param)
+// Helper: find project by Mongo _id, projectCode, or exact name
+async function findProjectByIdentifier(id) {
+  let project = null;
+  if (id.match(/^[0-9a-fA-F]{24}$/)) {
+    project = await Project.findById(id);
+  }
+  if (!project) {
+    project = await Project.findOne({
+      $or: [{ projectCode: id }, { name: new RegExp(`^${id}$`, 'i') }],
+    });
+  }
+  return project;
+}
+
+// GET /api/projects - list all non-trashed projects (supports optional history/trash query params)
 router.get('/', async (req, res) => {
   try {
-    const { status, priority, search, isHistorical } = req.query;
-    const query = {};
+    const { status, priority, search, isHistorical, isDeleted } = req.query;
+    const query = isDeleted === 'true' ? { isDeleted: true } : { isDeleted: { $ne: true } };
 
     if (isHistorical === 'true') {
       query.status = { $in: ['Completed', 'Archived'] };
@@ -28,8 +43,33 @@ router.get('/', async (req, res) => {
       ];
     }
 
-    const projects = await Project.find(query).sort({ updatedAt: -1 });
+    const sort = isDeleted === 'true' ? { deletedAt: -1, updatedAt: -1 } : { updatedAt: -1 };
+    const projects = await Project.find(query).sort(sort);
     res.json({ success: true, data: projects.map(p => p.toClient()) });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// GET /api/projects/trash - list all deleted (trashed) projects (admin only)
+router.get('/trash', protect, adminOnly, async (req, res) => {
+  try {
+    const projects = await Project.find({ isDeleted: true }).sort({ deletedAt: -1, updatedAt: -1 });
+    res.json({ success: true, data: projects.map(p => p.toClient()) });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE /api/projects/trash/clear - permanently delete all projects in trash (admin only)
+router.delete('/trash/clear', protect, adminOnly, async (req, res) => {
+  try {
+    const result = await Project.deleteMany({ isDeleted: true });
+    res.json({
+      success: true,
+      message: `Cleared ${result.deletedCount} project(s) from trash`,
+      deletedCount: result.deletedCount,
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -38,16 +78,7 @@ router.get('/', async (req, res) => {
 // GET /api/projects/:id - get single project
 router.get('/:id', async (req, res) => {
   try {
-    const { id } = req.params;
-    let project = null;
-    if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      project = await Project.findById(id);
-    }
-    if (!project) {
-      project = await Project.findOne({
-        $or: [{ projectCode: id }, { name: new RegExp(`^${id}$`, 'i') }],
-      });
-    }
+    const project = await findProjectByIdentifier(req.params.id);
 
     if (!project) {
       return res.status(404).json({ success: false, message: 'Project not found' });
@@ -97,23 +128,68 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/projects/:id - delete project
-router.delete('/:id', async (req, res) => {
+// POST /api/projects/:id/restore - retrieve a project from trash (admin only)
+router.post('/:id/restore', protect, adminOnly, async (req, res) => {
+  try {
+    const project = await findProjectByIdentifier(req.params.id);
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+    project.isDeleted = false;
+    project.deletedAt = null;
+    project.deletedBy = '';
+    await project.save();
+
+    res.json({
+      success: true,
+      message: 'Project restored successfully',
+      data: project.toClient(),
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE /api/projects/:id/permanent - permanently delete a single trashed project (admin only)
+router.delete('/:id/permanent', protect, adminOnly, async (req, res) => {
   try {
     const { id } = req.params;
     let project = null;
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      project = await Project.findByIdAndDelete(id);
+      project = await Project.findOneAndDelete({ _id: id, isDeleted: true });
     }
     if (!project) {
       project = await Project.findOneAndDelete({
+        isDeleted: true,
         $or: [{ projectCode: id }, { name: new RegExp(`^${id}$`, 'i') }],
       });
     }
     if (!project) {
+      return res.status(404).json({ success: false, message: 'Trashed project not found' });
+    }
+    res.json({ success: true, message: 'Project permanently deleted' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE /api/projects/:id - soft delete project (move directly to trash, admin only)
+router.delete('/:id', protect, adminOnly, async (req, res) => {
+  try {
+    const project = await findProjectByIdentifier(req.params.id);
+    if (!project) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
-    res.json({ success: true, message: 'Project deleted successfully' });
+    project.isDeleted = true;
+    project.deletedAt = new Date();
+    project.deletedBy = req.user.id || '';
+    await project.save();
+
+    res.json({
+      success: true,
+      message: 'Project moved to trash',
+      data: project.toClient(),
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

@@ -48,6 +48,7 @@ exports.login = async (req, res) => {
     const tryAdminLogin = async () => {
       const admin = await Admin.findOne({
         $or: [
+          { username: lowerId },
           { email: lowerId },
           { email: `${lowerId}@exofo.internal` },
         ],

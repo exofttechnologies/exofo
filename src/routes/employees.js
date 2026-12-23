@@ -3,6 +3,7 @@ const router = express.Router();
 const Employee = require('../models/Employee');
 const Task = require('../models/Task');
 const Project = require('../models/Project');
+const { protect, adminOnly } = require('../middleware/auth');
 
 // GET /api/employees - list employees with optional filters
 router.get('/', async (req, res) => {
@@ -387,8 +388,8 @@ router.put('/:idOrEmpId', async (req, res) => {
   }
 });
 
-// DELETE /api/employees/:idOrEmpId - delete employee
-router.delete('/:idOrEmpId', async (req, res) => {
+// DELETE /api/employees/:idOrEmpId - permanently delete employee from MongoDB (admin only)
+router.delete('/:idOrEmpId', protect, adminOnly, async (req, res) => {
   try {
     const { idOrEmpId } = req.params;
     let employee = null;
@@ -398,7 +399,10 @@ router.delete('/:idOrEmpId', async (req, res) => {
     }
     if (!employee) {
       employee = await Employee.findOneAndDelete({
-        $or: [{ employeeId: idOrEmpId.toUpperCase() }, { email: idOrEmpId.toLowerCase() }],
+        $or: [
+          { employeeId: idOrEmpId.toUpperCase() },
+          { email: idOrEmpId.toLowerCase() },
+        ],
       });
     }
 
@@ -406,7 +410,27 @@ router.delete('/:idOrEmpId', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Employee not found' });
     }
 
-    res.json({ success: true, message: 'Employee deleted successfully' });
+    // Remove deleted employee from any project's assignedEmployees array
+    await Project.updateMany(
+      {},
+      {
+        $pull: {
+          assignedEmployees: {
+            $or: [
+              { id: employee.employeeId },
+              { id: employee._id.toString() },
+              { email: employee.email },
+            ],
+          },
+        },
+      }
+    );
+
+    res.json({
+      success: true,
+      message: 'Employee deleted successfully',
+      data: { id: employee._id.toString(), employeeId: employee.employeeId },
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
