@@ -44,14 +44,31 @@ app.use(
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
-// Global API rate limiting — 100 req/min per IP (skips POST /api/auth/login so it uses login limiters)
+// Request logger — prints every API request, status code, and duration to the terminal
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') return next();
+  const start = Date.now();
+  res.on('finish', () => {
+    const ms = Date.now() - start;
+    const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const status = res.statusCode;
+    const tag = status >= 500 ? 'ERR' : status >= 400 ? 'WARN' : 'OK';
+    console.log(`[${ts}] [${tag}] ${req.method} ${req.originalUrl} ${status} (${ms}ms)`);
+  });
+  next();
+});
+
+// Global API rate limiting — skips OPTIONS preflight, /api/health, and POST /api/auth/login (uses dedicated login limiters)
+const isProduction = process.env.NODE_ENV === 'production';
 const globalLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 100,
+  windowMs: Number(process.env.API_RATE_LIMIT_WINDOW_MS) || 60 * 1000,
+  max: Number(process.env.API_RATE_LIMIT_MAX) || (isProduction ? 300 : 1000),
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req) => {
+    if (req.method === 'OPTIONS') return true;
     const cleanPath = req.originalUrl.split('?')[0].replace(/\/+$/, '');
+    if (cleanPath === '/api/health') return true;
     return req.method === 'POST' && cleanPath === '/api/auth/login';
   },
   message: { success: false, message: 'Too many requests. Please slow down.' },
