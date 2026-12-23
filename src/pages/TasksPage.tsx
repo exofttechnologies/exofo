@@ -30,6 +30,7 @@ export const TasksPage: React.FC = () => {
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [priorityFilter, setPriorityFilter] = useState<string>('All');
   const [employeeFilter, setEmployeeFilter] = useState<string>('All');
@@ -57,23 +58,41 @@ export const TasksPage: React.FC = () => {
     projectService.getAllProjects().then(setAvailableProjects).catch(() => {});
   }, []);
 
+  // Debounce search input to avoid firing API calls on every keystroke
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   // Load filtered + summary tasks
   const loadTasks = async () => {
     try {
       setLoading(true);
       const baseProject = projectFilter !== 'All' ? projectFilter : undefined;
-      const [filtered, scopedAll] = await Promise.all([
-        taskService.getTasks({
-          status: statusFilter,
-          priority: priorityFilter,
-          assignedEmployeeId: employeeFilter !== 'All' ? employeeFilter : undefined,
-          projectId: baseProject,
-          search: search,
-        }),
-        taskService.getTasks(baseProject ? { projectId: baseProject } : undefined),
-      ]);
-      setTasks(filtered);
-      setAllTasks(scopedAll);
+      const needsSeparateSummary =
+        statusFilter !== 'All' ||
+        priorityFilter !== 'All' ||
+        employeeFilter !== 'All' ||
+        debouncedSearch.trim() !== '';
+
+      if (needsSeparateSummary) {
+        const [filtered, scopedAll] = await Promise.all([
+          taskService.getTasks({
+            status: statusFilter,
+            priority: priorityFilter,
+            assignedEmployeeId: employeeFilter !== 'All' ? employeeFilter : undefined,
+            projectId: baseProject,
+            search: debouncedSearch,
+          }),
+          taskService.getTasks(baseProject ? { projectId: baseProject } : undefined),
+        ]);
+        setTasks(filtered);
+        setAllTasks(scopedAll);
+      } else {
+        const scopedAll = await taskService.getTasks(baseProject ? { projectId: baseProject } : undefined);
+        setTasks(scopedAll);
+        setAllTasks(scopedAll);
+      }
     } catch (err) {
       console.error('Failed to load tasks:', err);
     } finally {
@@ -83,7 +102,7 @@ export const TasksPage: React.FC = () => {
 
   useEffect(() => {
     loadTasks();
-  }, [statusFilter, priorityFilter, employeeFilter, projectFilter, search]);
+  }, [statusFilter, priorityFilter, employeeFilter, projectFilter, debouncedSearch]);
 
   const activeProject =
     projectFilter !== 'All'

@@ -32,6 +32,7 @@ export const EmployeeListingPage: React.FC = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [designationFilter, setDesignationFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [departmentFilter, setDepartmentFilter] = useState<string>('All');
@@ -69,11 +70,16 @@ export const EmployeeListingPage: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const loadEmployees = async () => {
     try {
       setLoading(true);
       const data = await employeeService.getEmployees({
-        search,
+        search: debouncedSearch,
         designation: designationFilter,
         status: statusFilter,
         department: departmentFilter,
@@ -88,7 +94,7 @@ export const EmployeeListingPage: React.FC = () => {
 
   useEffect(() => {
     loadEmployees();
-  }, [search, designationFilter, statusFilter, departmentFilter]);
+  }, [debouncedSearch, designationFilter, statusFilter, departmentFilter]);
 
   // Extract unique departments and designations for filter dropdowns
   const designations = Array.from(new Set(employees.map((e) => e.designation)));

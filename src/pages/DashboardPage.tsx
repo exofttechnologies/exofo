@@ -11,16 +11,18 @@ import { NotificationsModal } from '../components/NotificationsModal';
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [recentProjects, setRecentProjects] = useState<Project[]>([]);
+  const [allProjects, setAllProjects] = useState<Project[]>([]);
 
   useEffect(() => {
     projectService
       .getAllProjects()
       .then((list) => {
-        setRecentProjects(list.slice(0, 2));
+        setAllProjects(list);
       })
       .catch(() => {});
   }, []);
+
+  const recentProjects = allProjects.slice(0, 2);
 
   // Handle Main Card Status Filter Click -> Navigates to /projects with filter
   const handleStatusFilter = (status: string) => {
@@ -39,7 +41,7 @@ export const DashboardPage: React.FC = () => {
       <div className="flex flex-col gap-6 lg:gap-8 pb-24 lg:pb-8">
         {/* 1. Light-Blue Glass Folder Projects Card */}
         <div className="w-full">
-          <LayeredFolderNavigation onFilterStatus={handleStatusFilter} />
+          <LayeredFolderNavigation projects={allProjects} onFilterStatus={handleStatusFilter} />
         </div>
 
         {/* 2. Scrolling Dark Task Overview Carousel directly below Project Card */}

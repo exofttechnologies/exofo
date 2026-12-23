@@ -87,6 +87,7 @@ export function isEmployeeAssignedToProject(emp: Employee, proj: Project): boole
   const inProjectList = (proj.assignedEmployees || []).some(
     (pe) =>
       empKeys.has(norm(pe.id)) ||
+      empKeys.has(norm(pe.employeeId)) ||
       empKeys.has(norm(pe.email)) ||
       (pe.name && norm(pe.name) === norm(emp.name))
   );

@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { projectService } from '../services/projectService';
+import { Project } from '../types';
 
 interface MainProjectCardProps {
   onFilterStatus?: (status: string) => void;
   onSelectAll?: () => void;
   showHeader?: boolean;
   activeFilter?: string;
+  projects?: Project[];
 }
 
 function formatPillDate(date: Date): string {
@@ -22,6 +24,7 @@ export const MainProjectCard: React.FC<MainProjectCardProps> = ({
   onSelectAll,
   showHeader = true,
   activeFilter,
+  projects: providedProjects,
 }) => {
   const navigate = useNavigate();
   const [stats, setStats] = useState({
@@ -32,22 +35,29 @@ export const MainProjectCard: React.FC<MainProjectCardProps> = ({
   });
 
   useEffect(() => {
+    const compute = (projects: Project[]) => {
+      const inProgress = projects.filter((p) => p.status === 'In Progress').length;
+      const completed = projects.filter((p) => p.status === 'Completed').length;
+      const onHold = projects.filter((p) => p.status === 'On Hold').length;
+      const totalActive = projects.filter((p) => p.status !== 'Archived').length;
+      setStats({
+        totalActive,
+        inProgress,
+        completed,
+        onHold,
+      });
+    };
+
+    if (providedProjects) {
+      compute(providedProjects);
+      return;
+    }
+
     projectService
       .getAllProjects()
-      .then((projects) => {
-        const inProgress = projects.filter((p) => p.status === 'In Progress').length;
-        const completed = projects.filter((p) => p.status === 'Completed').length;
-        const onHold = projects.filter((p) => p.status === 'On Hold').length;
-        const totalActive = projects.filter((p) => p.status !== 'Archived').length;
-        setStats({
-          totalActive,
-          inProgress,
-          completed,
-          onHold,
-        });
-      })
+      .then(compute)
       .catch(() => {});
-  }, []);
+  }, [providedProjects]);
 
   const handleNavigate = (status?: string) => {
     if (status && onFilterStatus) {

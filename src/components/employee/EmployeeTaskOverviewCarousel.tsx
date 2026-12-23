@@ -231,7 +231,7 @@ export const EmployeeTaskOverviewCarousel: React.FC<EmployeeTaskOverviewCarousel
           >
             {tasks.map((task, idx) => {
               const progress = getTaskProgress(task);
-              const targetId = task.id || task.taskId;
+              const targetId = task.taskId || task.id;
               const dueLabel = task.dueDate
                 ? `Due ${formatShortDueDate(task.dueDate)}`
                 : task.status === 'Completed'

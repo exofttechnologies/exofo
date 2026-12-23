@@ -24,16 +24,22 @@ export const ProjectHistoryPage: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Completed' | 'Archived'>('All');
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const loadHistoricalProjects = async () => {
     try {
       setLoading(true);
       const data = await projectHistoryService.getHistoricalProjects({
-        search,
+        search: debouncedSearch,
         status: statusFilter,
       });
       setProjects(data);
@@ -46,7 +52,7 @@ export const ProjectHistoryPage: React.FC = () => {
 
   useEffect(() => {
     loadHistoricalProjects();
-  }, [search, statusFilter]);
+  }, [debouncedSearch, statusFilter]);
 
   const handleResetFilters = () => {
     setSearch('');

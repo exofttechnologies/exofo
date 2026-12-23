@@ -38,16 +38,17 @@ function generateNextProjectCode(projects: Project[]): string {
 
 export const projectService = {
   /**
-   * Retrieve only projects assigned to the authenticated employee from local mock store
+   * Retrieve only projects assigned to the authenticated employee from MongoDB backend API
    */
   async getEmployeeProjects(
     employeeIdOrEmail: string,
     filters?: EmployeeProjectFilterParams
   ): Promise<EmployeeProjectsResponse> {
-    const employee = await employeeService.resolveEmployeeProfile(employeeIdOrEmail);
-    const assigned = mockStore
-      .getProjects()
-      .filter((p) => isEmployeeAssignedToProject(employee, p));
+    const [employee, allProjects] = await Promise.all([
+      employeeService.resolveEmployeeProfile(employeeIdOrEmail),
+      this.getAllProjects(),
+    ]);
+    const assigned = allProjects.filter((p) => isEmployeeAssignedToProject(employee, p));
 
     const summary: EmployeeProjectsSummary = {
       total: assigned.length,

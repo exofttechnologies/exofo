@@ -100,14 +100,25 @@ const hasValidLocalSession = (): boolean => {
   return true;
 };
 
+// Cache recent /api/auth/me checks per token to avoid hammering the backend on every route change / StrictMode remount
+const SESSION_VERIFY_TTL_MS = 60 * 1000;
+let cachedVerifyToken: string | null = null;
+let cachedVerifyAt = 0;
+let inFlightVerify: { token: string; promise: Promise<number | null> } | null = null;
+
 /**
- * Verifies the stored JWT against the backend once per mount.
+ * Verifies the stored JWT against the backend (cached for 60s per token and deduplicated).
  * If the backend rejects it (401 — expired, revoked, or different JWT_SECRET),
  * clears stale localStorage and redirects straight to /login.
  */
 const useVerifySession = (enabled: boolean) => {
   const navigate = useNavigate();
-  const [checked, setChecked] = useState(!enabled);
+  const token = enabled ? localStorage.getItem('exofo_token') : null;
+  const isFreshlyVerified =
+    Boolean(token) &&
+    cachedVerifyToken === token &&
+    Date.now() - cachedVerifyAt < SESSION_VERIFY_TTL_MS;
+  const [checked, setChecked] = useState(!enabled || isFreshlyVerified);
 
   useEffect(() => {
     if (!enabled) {
@@ -115,30 +126,54 @@ const useVerifySession = (enabled: boolean) => {
       return;
     }
 
-    const token = localStorage.getItem('exofo_token');
-    if (!token) {
+    const currentToken = localStorage.getItem('exofo_token');
+    if (!currentToken) {
+      cachedVerifyToken = null;
+      cachedVerifyAt = 0;
       clearAuthStorage();
       navigate('/login', { replace: true });
       return;
     }
 
+    if (cachedVerifyToken === currentToken && Date.now() - cachedVerifyAt < SESSION_VERIFY_TTL_MS) {
+      setChecked(true);
+      return;
+    }
+
     let cancelled = false;
-    fetch(getApiUrl('/api/auth/me'), {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => {
-        if (cancelled) return;
-        if (res.status === 401) {
-          clearAuthStorage();
-          navigate('/login', { replace: true });
-          return;
-        }
-        setChecked(true);
+    let promise: Promise<number | null>;
+
+    if (inFlightVerify && inFlightVerify.token === currentToken) {
+      promise = inFlightVerify.promise;
+    } else {
+      promise = fetch(getApiUrl('/api/auth/me'), {
+        headers: { Authorization: `Bearer ${currentToken}` },
       })
-      .catch(() => {
-        // Keep session if backend is temporarily unreachable; don't crash UI
-        if (!cancelled) setChecked(true);
-      });
+        .then((res) => res.status)
+        .catch(() => null)
+        .finally(() => {
+          if (inFlightVerify && inFlightVerify.token === currentToken) {
+            inFlightVerify = null;
+          }
+        });
+      inFlightVerify = { token: currentToken, promise };
+    }
+
+    promise.then((status) => {
+      if (cancelled) return;
+      if (status === 401) {
+        cachedVerifyToken = null;
+        cachedVerifyAt = 0;
+        clearAuthStorage();
+        navigate('/login', { replace: true });
+        return;
+      }
+      if (status !== null && status >= 200 && status < 300) {
+        cachedVerifyToken = currentToken;
+        cachedVerifyAt = Date.now();
+      }
+      setChecked(true);
+    });
 
     return () => {
       cancelled = true;

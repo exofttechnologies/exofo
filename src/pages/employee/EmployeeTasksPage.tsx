@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -44,6 +44,7 @@ export const EmployeeTasksPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const hasLoadedSummaryRef = useRef(false);
 
   useEffect(() => {
     const s = searchParams.get('status');
@@ -67,29 +68,62 @@ export const EmployeeTasksPage: React.FC = () => {
         localStorage.getItem('exofo_user_email') ||
         '';
 
-      const [filteredRes, fullRes] = await Promise.all([
-        taskService.getEmployeeTasks(activeIdentifier, {
+      const hasFilter =
+        statusFilter !== 'All' ||
+        priorityFilter !== 'All' ||
+        projectFilter !== 'All' ||
+        debouncedSearch.trim() !== '';
+
+      if (hasFilter && hasLoadedSummaryRef.current) {
+        const filteredRes = await taskService.getEmployeeTasks(activeIdentifier, {
           status: statusFilter,
           priority: priorityFilter,
           project: projectFilter,
           search: debouncedSearch,
-        }),
-        taskService.getEmployeeTasks(activeIdentifier, {}),
-      ]);
+        });
+        setEmployee(filteredRes.employee);
+        setTasks(filteredRes.tasks);
+      } else if (hasFilter) {
+        const [filteredRes, fullRes] = await Promise.all([
+          taskService.getEmployeeTasks(activeIdentifier, {
+            status: statusFilter,
+            priority: priorityFilter,
+            project: projectFilter,
+            search: debouncedSearch,
+          }),
+          taskService.getEmployeeTasks(activeIdentifier, {}),
+        ]);
+        hasLoadedSummaryRef.current = true;
+        setEmployee(fullRes.employee);
+        setSummary(fullRes.summary);
+        setAllTasks(fullRes.tasks);
+        setTasks(filteredRes.tasks);
 
-      setEmployee(fullRes.employee);
-      setSummary(fullRes.summary);
-      setAllTasks(fullRes.tasks);
-      setTasks(filteredRes.tasks);
+        const seen = new Map<string, string>();
+        fullRes.tasks.forEach((t) => {
+          if (!t.isIndependent && t.projectName) {
+            const key = t.projectCode || t.projectId || t.projectName;
+            seen.set(key, t.projectName);
+          }
+        });
+        setProjectOptions(Array.from(seen.entries()).map(([key, label]) => ({ key, label })));
+      } else {
+        const fullRes = await taskService.getEmployeeTasks(activeIdentifier, {});
+        hasLoadedSummaryRef.current = true;
+        setEmployee(fullRes.employee);
+        setSummary(fullRes.summary);
+        setAllTasks(fullRes.tasks);
+        setTasks(fullRes.tasks);
 
-      const seen = new Map<string, string>();
-      fullRes.tasks.forEach((t) => {
-        if (!t.isIndependent && t.projectName) {
-          const key = t.projectCode || t.projectId || t.projectName;
-          seen.set(key, t.projectName);
-        }
-      });
-      setProjectOptions(Array.from(seen.entries()).map(([key, label]) => ({ key, label })));
+        const seen = new Map<string, string>();
+        fullRes.tasks.forEach((t) => {
+          if (!t.isIndependent && t.projectName) {
+            const key = t.projectCode || t.projectId || t.projectName;
+            seen.set(key, t.projectName);
+          }
+        });
+        setProjectOptions(Array.from(seen.entries()).map(([key, label]) => ({ key, label })));
+      }
     } catch (err: any) {
       setError(err.message || 'Unable to load your assigned tasks.');
     } finally {

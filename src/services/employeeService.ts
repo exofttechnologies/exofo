@@ -211,7 +211,7 @@ export const employeeService = {
   },
 
   /**
-   * Fetch complete personalized dashboard data for an employee from local mock store
+   * Fetch complete personalized dashboard data for an employee from MongoDB backend API
    */
   async getEmployeeDashboard(idOrEmpIdOrEmail?: string): Promise<EmployeeDashboardData> {
     const target =
@@ -222,12 +222,30 @@ export const employeeService = {
       '';
 
     const employee = await this.resolveEmployeeProfile(target);
-    const assignedProjects = mockStore
-      .getProjects()
-      .filter((p) => isEmployeeAssignedToProject(employee, p));
-    const assignedTasks = mockStore
-      .getTasks()
-      .filter((t) => isTaskAssignedToEmployee(employee, t));
+    const empLookup = employee.employeeId || employee.id || employee.email;
+
+    const [tasksRes, projectsRes] = await Promise.all([
+      fetch(getApiUrl(`/api/tasks?assignedEmployeeId=${encodeURIComponent(empLookup)}`), {
+        headers: { ...getAuthHeaders() },
+      }),
+      fetch(getApiUrl('/api/projects'), {
+        headers: { ...getAuthHeaders() },
+      }),
+    ]);
+
+    const tasksJson = await tasksRes.json().catch(() => ({}));
+    if (!tasksRes.ok || !tasksJson.success) {
+      throw new Error(tasksJson.message || 'Failed to load assigned tasks.');
+    }
+
+    const projectsJson = await projectsRes.json().catch(() => ({}));
+    if (!projectsRes.ok || !projectsJson.success) {
+      throw new Error(projectsJson.message || 'Failed to load assigned projects.');
+    }
+
+    const assignedTasks: Task[] = Array.isArray(tasksJson.data) ? tasksJson.data : [];
+    const allProjects: Project[] = Array.isArray(projectsJson.data) ? projectsJson.data : [];
+    const assignedProjects = allProjects.filter((p) => isEmployeeAssignedToProject(employee, p));
 
     const inProgress = assignedTasks.filter((t) => t.status === 'In Progress').length;
     const completed = assignedTasks.filter((t) => t.status === 'Completed').length;
@@ -272,16 +290,26 @@ export const employeeService = {
   },
 
   /**
-   * Fetch authenticated employee's full profile and live work summary counts
+   * Fetch authenticated employee's full profile and live work summary counts from MongoDB
    */
   async getEmployeeProfile(idOrEmpIdOrEmail: string): Promise<EmployeeProfileData> {
     const employee = await this.resolveEmployeeProfile(idOrEmpIdOrEmail);
-    const assignedProjects = mockStore
-      .getProjects()
-      .filter((p) => isEmployeeAssignedToProject(employee, p));
-    const assignedTasks = mockStore
-      .getTasks()
-      .filter((t) => isTaskAssignedToEmployee(employee, t));
+    const empLookup = employee.employeeId || employee.id || employee.email;
+
+    const [tasksRes, projectsRes] = await Promise.all([
+      fetch(getApiUrl(`/api/tasks?assignedEmployeeId=${encodeURIComponent(empLookup)}`), {
+        headers: { ...getAuthHeaders() },
+      }),
+      fetch(getApiUrl('/api/projects'), {
+        headers: { ...getAuthHeaders() },
+      }),
+    ]);
+
+    const tasksJson = await tasksRes.json().catch(() => ({}));
+    const projectsJson = await projectsRes.json().catch(() => ({}));
+    const assignedTasks: Task[] = tasksRes.ok && Array.isArray(tasksJson.data) ? tasksJson.data : [];
+    const allProjects: Project[] = projectsRes.ok && Array.isArray(projectsJson.data) ? projectsJson.data : [];
+    const assignedProjects = allProjects.filter((p) => isEmployeeAssignedToProject(employee, p));
 
     return {
       employee,

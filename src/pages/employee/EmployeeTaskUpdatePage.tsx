@@ -45,6 +45,7 @@ export const EmployeeTaskUpdatePage: React.FC = () => {
         setLoading(true);
         setError(null);
         const activeIdentifier =
+          localStorage.getItem('exofo_employee_code') ||
           localStorage.getItem('exofo_employee_id') ||
           localStorage.getItem('exofo_user_email') ||
           '';
